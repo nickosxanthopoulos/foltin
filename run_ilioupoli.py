@@ -247,17 +247,24 @@ while step < 6000:
                     # ΑΥΤΗ ΕΙΝΑΙ Η ΓΡΑΜΜΗ ΠΟΥ ΕΛΕΙΠΕ:
                     current_state = list(traci.trafficlight.getRedYellowGreenState(tls_id))
                     
-                    if current_state[tls_index] not in ('G', 'g'):
+                    # Ολες οι λωρίδες της προσέγγισης του ασθενοφόρου (ίδια edge εισόδου με το link του)
+                    # γίνονται πράσινες: αλλιώς η ουρά μπροστά του σε άλλη λωρίδα μένει στο κόκκινο.
+                    links = traci.trafficlight.getControlledLinks(tls_id)
+                    in_edge = links[tls_index][0][0].rsplit("_", 1)[0] if links[tls_index] else None
+                    approach = [k for k, l in enumerate(links) if l and l[0][0].rsplit("_", 1)[0] == in_edge] or [tls_index]
+
+                    if any(current_state[k] not in ('G', 'g') for k in approach):
                         # 1. Κρατάμε τα υπόλοιπα φανάρια ως έχουν (για να μην παγιδευτούν τα οχήματα που ήδη διασχίζουν τον κόμβο)
                         new_state = current_state.copy()
-            
-                        # 2. Κάνουμε ΠΡΑΣΙΝΟ ΜΟΝΟ τη λωρίδα του ασθενοφόρου
-                        new_state[tls_index] = 'G'
-            
+
+                        # 2. ΠΡΑΣΙΝΟ σε όλη την προσέγγιση του ασθενοφόρου
+                        for k in approach:
+                            new_state[k] = 'G'
+
                         # 3. Το εφαρμόζουμε
                         new_state_str = "".join(new_state)
                         traci.trafficlight.setRedYellowGreenState(tls_id, new_state_str)
-                        print(f"  [GREEN WAVE] Forced Prasino sto fanari {tls_id} (Apostash: {distance:.1f}m)")
+                        print(f"  [GREEN WAVE] Forced Prasino sto fanari {tls_id}, links {approach} (Apostash: {distance:.1f}m)")
                         
                 except traci.exceptions.TraCIException:
                     pass

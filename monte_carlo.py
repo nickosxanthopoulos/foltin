@@ -331,8 +331,23 @@ def _reset_tls(con, tls):
     return ""
 
 
+_APPROACH = {}
+
+
+def _approach_links(con, tls_id, idx):
+    """All link indices of tls_id that start on the same edge as link idx (the ambulance's approach).
+    Turning only link idx green is not enough: the cars queued in front of the ambulance may be in another
+    lane with another link index, which would stay red and keep the ambulance stuck."""
+    key = (tls_id, idx)
+    if key not in _APPROACH:
+        links = con.trafficlight.getControlledLinks(tls_id)
+        edge = links[idx][0][0].rsplit("_", 1)[0] if idx < len(links) and links[idx] else None
+        _APPROACH[key] = sorted({idx} | {k for k, l in enumerate(links) if l and l[0][0].rsplit("_", 1)[0] == edge})
+    return _APPROACH[key]
+
+
 def _green_wave(con, vid, active_tls):
-    """Same green wave as run_ilioupoli.py: force green for the ambulance link < 400 m ahead."""
+    """Green wave: < 400 m before the next traffic light, every lane of the ambulance's approach turns green."""
     try:
         nxt = con.vehicle.getNextTLS(vid)
     except traci.exceptions.TraCIException:
@@ -346,8 +361,12 @@ def _green_wave(con, vid, active_tls):
         if active_tls and active_tls != tls_id:
             _reset_tls(con, active_tls)
         state = list(con.trafficlight.getRedYellowGreenState(tls_id))
-        if state[idx] not in ("G", "g"):
-            state[idx] = "G"
+        changed = False
+        for k in _approach_links(con, tls_id, idx):     # green for EVERY lane of the ambulance's approach,
+            if state[k] not in ("G", "g"):               # so the queue in front of it can clear in any lane
+                state[k] = "G"
+                changed = True
+        if changed:
             con.trafficlight.setRedYellowGreenState(tls_id, "".join(state))
         return tls_id
     except traci.exceptions.TraCIException:

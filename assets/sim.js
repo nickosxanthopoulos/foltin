@@ -296,15 +296,16 @@
       return T.ph[0][1];
     }
     linkChar(ti, link) { const s = this.tlsState(ti); return s[link] || 'G'; }
+    _tlsProg(ti) { const ov = this.tlsOverride.get(ti); this.tlsOverride.delete(ti); const s = this.tlsState(ti); if (ov) this.tlsOverride.set(ti, ov); return s; }
 
     // ---------------------------------------------------------------- the TraCI-like green-wave controller of `code`
-    // getNextTLS("AMBULANCE_01") -> [tlsIndex, linkIndex, distance]  (first signal still ahead of the front bumper)
+    // getNextTLS("AMBULANCE_01") -> [tlsIndex, linkIndex, distance, approachEdge]  (first signal still ahead of the front bumper)
     nextTls(v) {
       const E = this.net.E;
       let dist = E[v.route[v.ri]].lanes[v.lane].len - v.pos;
       for (let k = v.ri; k < v.route.length - 1; k++) {
         const t = E[v.route[k]].nxMap.get(v.route[k + 1]);
-        if (t && t[2] >= 0 && !(k === v.ri && dist < -0.05)) return [t[2], t[3], dist];
+        if (t && t[2] >= 0 && !(k === v.ri && dist < -0.05)) return [t[2], t[3], dist, v.route[k]];
         dist += E[v.route[k + 1]].lanes[0].len;
       }
       return null;
@@ -325,18 +326,23 @@
       }
       const nt = this.nextTls(amb);
       if (!nt) return;
-      const [ti, link, d] = nt;
+      const [ti, link, d, approach] = nt;
       if (d < 400) {
         if (this.activeTls !== null && this.activeTls !== ti) this.tlsOverride.delete(this.activeTls);   // setProgram(active_tls, "0")
         this.activeTls = ti;
-        const st = this.tlsState(ti);
-        const ch = st[link];
-        if (ch !== 'G' && ch !== 'g') {
-          const arr = st.split(''); arr[link] = 'G';                       // only the ambulance lane turns green
-          this.tlsOverride.set(ti, arr.join(''));                           // setRedYellowGreenState(tls_id, new_state)
-          this.stats.forced++;
-          this.amb.forced.push({ t: this.t, tls: ti, d });
-          this.emit('  [GREEN WAVE] Forced Prasino sto fanari ' + this.net.tls[ti].id.slice(0, 14) + ' (Apostash: ' + d.toFixed(1) + 'm)', 'green');
+        // Green for the WHOLE approach: every link from the edge the ambulance arrives on turns green, so the
+        // queue in front of it can clear whatever lane it is in. The other directions keep their normal program.
+        const go = new Set([link]); for (const t of this.net.E[approach].nx) if (t[2] === ti && t[3] >= 0) go.add(t[3]);
+        const prog = this.tlsOverride.has(ti) ? this._tlsProg(ti) : this.tlsState(ti);
+        let want = ''; for (let k = 0; k < prog.length; k++) want += go.has(k) ? 'G' : prog[k];
+        if (this.tlsOverride.get(ti) !== want) {
+          const first = !this.tlsOverride.has(ti);
+          this.tlsOverride.set(ti, want);                                   // setRedYellowGreenState(tls_id, new_state)
+          if (first) {
+            this.stats.forced++;
+            this.amb.forced.push({ t: this.t, tls: ti, d });
+            this.emit('  [GREEN WAVE] Prasino se olh thn proseggish (' + go.size + ' links) sto fanari ' + this.net.tls[ti].id.slice(0, 14) + ' (Apostash: ' + d.toFixed(1) + 'm)', 'green');
+          }
         }
       }
     }
