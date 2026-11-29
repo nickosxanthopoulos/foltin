@@ -628,10 +628,14 @@
     }
 
     _pickLane(ne, pref, mask) {
-      const ok = (l) => !this.closed.has(ne.i + '_' + l) && ((mask >> l) & 1);
+      // lane after the junction: not a closed lane, and not the lane where the crashed car stands
+      // (a vehicle entering the edge is always behind it), if the edge has another lane
+      const ob = this.obstacle, crashL = ob && ob.route[ob.ri] === ne.i && ne.n > 1 ? ob.lane : -1;
+      const open = (l) => !this.closed.has(ne.i + '_' + l) && l !== crashL;
+      const ok = (l) => open(l) && ((mask >> l) & 1);
       if (ok(pref)) return pref;
       for (let d = 1; d < ne.n; d++) { if (pref - d >= 0 && ok(pref - d)) return pref - d; if (pref + d < ne.n && ok(pref + d)) return pref + d; }
-      for (let l = 0; l < ne.n; l++) if (!this.closed.has(ne.i + '_' + l)) return l;
+      for (let l = 0; l < ne.n; l++) if (open(l)) return l;
       return pref;
     }
 
@@ -639,7 +643,10 @@
       if (e.n < 2) return;
       const lane = v.lane;
       const need = trans ? trans[1] : 0xff;
-      const closed = (l) => this.closed.has(e.i + '_' + l);
+      // a lane is unusable if it is closed (works) or if the crashed car stands in it further ahead:
+      // then the vehicles behind it must merge (zipper), exactly like at the roadworks
+      const ob = this.obstacle, obE = ob && ob.route[ob.ri] === e.i;
+      const closed = (l) => this.closed.has(e.i + '_' + l) || (obE && ob.lane === l && ob !== v && ob.pos > v.pos);
       const mustMove = !((need >> lane) & 1) || closed(lane);
       if (v.lcT > this.t && !mustMove) return;
       const cand = [];
