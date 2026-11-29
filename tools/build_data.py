@@ -197,7 +197,7 @@ data = dict(
               km=round(sum(e["l"] * e["n"] for e in edges) / 1000, 1), types=types),
     edges=edges, tls=tls, stops=stops, routes=routes, ambient=ambient,
     buildings=buildings, parks=parks, water=water, pois=pois,
-    code=open(P("code"), encoding="utf-8").read().splitlines())      # the TraCI script, shown verbatim on the page
+    code=open(P("monte_carlo.py"), encoding="utf-8").read().splitlines())   # the TraCI / Monte Carlo script, shown verbatim on the page
 out = P(os.path.join("assets", "data.js"))
 os.makedirs(os.path.dirname(out), exist_ok=True)
 with open(out, "w", encoding="utf-8") as f:

@@ -78,7 +78,7 @@
     <!-- progress overlay (fast-forward) -->
     <div id="ffbar" class="hidden absolute z-20 left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 glass px-6 py-4 w-[min(80vw,360px)] text-center">
       <div class="eyebrow mb-2">FAST-FORWARD</div>
-      <div class="text-sm text-slate-300 mb-3" id="ff-t">Προσομοίωση μέχρι το step 1880…</div>
+      <div class="text-sm text-slate-300 mb-3" id="ff-t">Προθέρμανση: 1 ώρα κανονικής κίνησης (S0A)…</div>
       <div class="bar"><i id="ff-b" class="bg-cy" style="width:0%"></i></div>
     </div>
 
@@ -115,11 +115,18 @@
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5" id="scs">
-            <span class="eyebrow !text-slate-500 mr-1 hidden sm:inline">Σενάριο</span>
-            <button class="chip" data-sc="S0" title="Baseline off-peak · scale 0.7">S0 Baseline</button>
-            <button class="chip" data-sc="S1" title="+κίνηση · scale 0.9">S1 Κίνηση</button>
-            <button class="chip red" data-sc="S2" title="Ατύχημα στην edge 436872460">S2 Ατύχημα</button>
-            <button class="chip warn on" data-sc="S3" title="Έργα: κλείνει η λωρίδα 436872467#0_0">S3 Έργα</button>
+            <span class="eyebrow !text-slate-500 mr-1 hidden sm:inline">Κίνηση</span>
+            <button class="chip on" data-tr="S0A" title="Κανονική κίνηση · ×0.70 (≈700 οχ./ώρα στον άξονα)">S0A Κανονική</button>
+            <button class="chip" data-tr="S0B" title="Ώρα αιχμής · +30% → ×0.91 (≈910 οχ./ώρα στον άξονα)">S0B Αιχμή</button>
+            <span class="eyebrow !text-slate-500 ml-2 mr-1 hidden sm:inline">Διαταραχή</span>
+            <button class="chip on" data-ev="" title="Χωρίς διαταραχή">Καμία</button>
+            <button class="chip red" data-ev="CRASH" title="Ατύχημα σε τυχαίο σημείο του κεντρικού άξονα (Monte Carlo)">Ατύχημα</button>
+            <button class="chip warn" data-ev="WORKS" title="Έργα: κλείνει η λωρίδα 436872467#0_0">Έργα</button>
+            <button class="chip" id="btn-warm" title="Ξεκινά από το step 0 ώστε να δεις και την 1 ώρα προθέρμανσης (120×)">▶ Από το step 0</button>
+          </div>
+          <div class="w-full -mt-1">
+            <div class="flex justify-between text-[10.5px] mono text-slate-500 mb-1"><span>0 · warm-up S0A (1 ώρα)</span><span id="sc-desc" class="hidden md:inline text-slate-400 truncate px-2">Κανονική κίνηση (×0.70) – χωρίς διαταραχή.</span><span>3600 · σενάριο → 7200</span></div>
+            <div class="bar relative"><i id="phase-bar" class="bg-gradient-to-r from-slate-500 to-cy" style="width:0%"></i><span class="absolute top-0 bottom-0 left-1/2 w-px bg-slate-300/60"></span></div>
           </div>
           <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
             <label class="switch g on" id="t-gw"><i></i>Green Wave</label>
@@ -128,7 +135,7 @@
             <label class="switch on" id="t-heat"><i></i>Heatmap</label>
             <label class="switch" id="t-follow"><i></i>Ακολούθηση</label>
           </div>
-          <button id="btn-ff" class="btn btn-ghost !py-2 !px-3 !text-[12.5px] ml-auto" title="Τρέχει headless μέχρι το step 1880">⏭ Στο ασθενοφόρο</button>
+          <button id="btn-ff" class="btn btn-ghost !py-2 !px-3 !text-[12.5px] ml-auto" title="Τρέχει headless μέχρι το step 4488">⏭ Στο ασθενοφόρο</button>
         </div>
       </div>
 
@@ -143,7 +150,7 @@
           <div class="grid grid-cols-2 gap-2">
             <div class="tile"><div class="k">Οχήματα</div><div class="v" id="m-veh">0</div></div>
             <div class="tile"><div class="k">Σταματημένα</div><div class="v" id="m-stop">0<span class="u">οχ.</span></div></div>
-            <div class="tile"><div class="k">Συνολική καθυστ.</div><div class="v" id="m-delay">0<span class="u">s</span></div></div>
+            <div class="tile" title="Μέση συνολική καθυστέρηση (αναμονή εισόδου + χαμένος χρόνος) των οχημάτων που ξεκίνησαν στην ώρα του σεναρίου και έφτασαν — ίδιο μέτρο με το monte_carlo.py"><div class="k">Μέση καθυστ./όχ.</div><div class="v" id="m-mdelay">—</div></div>
             <div class="tile"><div class="k">Μέση ταχύτητα</div><div class="v" id="m-speed">0<span class="u">km/h</span></div></div>
           </div>
           <div class="mt-3 relative">
@@ -156,7 +163,7 @@
         <section class="glass p-3.5 pointer-events-auto relative overflow-hidden" id="amb-card">
           <div class="flex items-center justify-between mb-2.5">
             <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full siren"></span><div class="eyebrow !text-ro">AMBULANCE_01</div></div>
-            <span id="amb-status" class="text-[11px] mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">αναμονή step 1900</span>
+            <span id="amb-status" class="text-[11px] mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">αναμονή step 4500</span>
           </div>
           <div class="grid grid-cols-3 gap-2 text-center">
             <div class="tile !p-2"><div class="k">Χρόνος</div><div class="v !text-[18px]" id="amb-el">—</div></div>
@@ -262,7 +269,7 @@
       <div id="steps" class="grid gap-1.5 lg:sticky lg:top-20 reveal"></div>
       <div class="glass overflow-hidden reveal d1">
         <div class="flex items-center justify-between px-4 py-2.5 border-b hair">
-          <div class="flex items-center gap-2"><span class="dot bg-ro"></span><span class="dot bg-am"></span><span class="dot bg-em"></span><span class="ml-3 mono text-[12px] text-slate-400" id="code-file">code</span></div>
+          <div class="flex items-center gap-2"><span class="dot bg-ro"></span><span class="dot bg-am"></span><span class="dot bg-em"></span><span class="ml-3 mono text-[12px] text-slate-400" id="code-file">monte_carlo.py</span></div>
           <span class="mono text-[11px] text-slate-500" id="code-lines"></span>
         </div>
         <div class="p-5 border-b hair bg-slate-950/40">
@@ -282,10 +289,10 @@
   <div class="mx-auto max-w-[1300px] px-4 sm:px-6">
     <div class="max-w-2xl reveal">
       <div class="eyebrow mb-3">03 · Διαταραχές</div>
-      <h2 class="text-4xl sm:text-5xl font-bold text-white leading-[1.05]">Τέσσερα σενάρια,<br><span class="grad-text">μία διασταύρωση</span></h2>
-      <p class="mt-5 text-slate-400 text-[17px] leading-relaxed">Ο ίδιος κεντρικός άξονας (<span class="mono text-slate-200">66113514#0 → 842961266#4</span>, 22 edges, ~940 m) κάτω από διαφορετικές συνθήκες. Αλλάζει μόνο μία γραμμή: <span class="mono text-cy">CURRENT_SCENARIO</span>.</p>
+      <h2 class="text-4xl sm:text-5xl font-bold text-white leading-[1.05]">Έξι σενάρια,<br><span class="grad-text">ένας άξονας</span></h2>
+      <p class="mt-5 text-slate-400 text-[17px] leading-relaxed">Ο ίδιος κεντρικός άξονας (<span class="mono text-slate-200">66113514#0 → 842961266#4</span>, 22 edges, ~940 m) κάτω από διαφορετικές συνθήκες. Δύο επίπεδα κίνησης (S0A, S0B) × τρεις καταστάσεις (καμία διαταραχή, ατύχημα, έργα), πάντα μετά από 1 ώρα warm-up.</p>
     </div>
-    <div class="mt-12 grid sm:grid-cols-2 xl:grid-cols-4 gap-5" id="sc-cards"></div>
+    <div class="mt-12 grid sm:grid-cols-2 xl:grid-cols-3 gap-5" id="sc-cards"></div>
 
     <div class="mt-16 grid lg:grid-cols-2 gap-6">
       <div class="glass p-6 sm:p-7 reveal">
@@ -321,7 +328,7 @@
           <div class="tile"><div class="k flex items-center gap-1.5"><i class="dot bg-ro"></i> Χωρίς Green Wave</div><div class="v" id="race-a">0.0<span class="u">s</span></div></div>
           <div class="tile" style="border-color:rgba(52,211,153,.4)"><div class="k flex items-center gap-1.5"><i class="dot bg-em"></i> Με Green Wave (400 m)</div><div class="v" id="race-b">0.0<span class="u">s</span></div></div>
         </div>
-        <p class="mt-3 text-[11.5px] text-slate-500 leading-relaxed">Εικονογράφηση σε απλοποιημένο 1D μοντέλο (ίδια σπορά κίνησης και στα δύο). Το πλήρες 2D μοντέλο βρίσκεται στο hero και στο Monte Carlo lab.</p>
+        <p class="mt-3 text-[11.5px] text-slate-500 leading-relaxed">Εικονογράφηση σε απλοποιημένο 1D μοντέλο (ίδια σπορά κίνησης και στα δύο). Το πλήρες 2D μοντέλο βρίσκεται στο hero· τα πραγματικά νούμερα στο Monte Carlo του SUMO παρακάτω.</p>
       </div>
 
       <div class="grid gap-4 content-start">
@@ -338,40 +345,45 @@
   </div>
 </section>
 
-<!-- ===================================================== MONTE CARLO LAB -->
+<!-- ===================================================== MONTE CARLO (real SUMO results) -->
 <section id="lab" class="section">
   <div class="mx-auto max-w-[1300px] px-4 sm:px-6">
-    <div class="max-w-2xl reveal">
-      <div class="eyebrow mb-3">05 · Monte Carlo lab</div>
-      <h2 class="text-4xl sm:text-5xl font-bold text-white leading-[1.05]">Μία κίνηση είναι τύχη.<br><span class="grad-text">Εκατό</span> είναι απόδειξη.</h2>
-      <p class="mt-5 text-slate-400 text-[17px] leading-relaxed">Το ίδιο πείραμα τρέχει πολλές φορές με <b class="text-slate-200">ίδια seeds</b> σε τέσσερα σκέλη: baseline, μόνο Green Wave, μόνο δυναμικό GPS και συνδυασμός. Έτσι ξεχωρίζει <i>τι</i> φέρνει το κέρδος — και αν είναι τύχη. Τρέχει εδώ, στον browser σου, με Web Workers.</p>
+    <div class="max-w-3xl reveal">
+      <div class="eyebrow mb-3">05 · Monte Carlo στο SUMO</div>
+      <h2 class="text-4xl sm:text-5xl font-bold text-white leading-[1.05]">Μία κίνηση είναι τύχη.<br><span class="grad-text">180 προσομοιώσεις</span> είναι απόδειξη.</h2>
+      <p class="mt-5 text-slate-400 text-[17px] leading-relaxed">Πραγματικά αποτελέσματα από το <b class="text-slate-200">SUMO</b> (<span class="mono text-slate-300">monte_carlo.py</span>), όχι από τη μηχανή του browser: <b class="text-slate-200">6 σενάρια × 30 επαναλήψεις</b>. Κάθε run: 1 ώρα warm-up με κανονική κίνηση, 1 ώρα σενάριο (μετριέται), 1 ώρα για να αδειάσει το δίκτυο. Σε κάθε run αλλάζουν το seed, οι αφίξεις των οχημάτων (Poisson) και — στα ατυχήματα — <b class="text-slate-200">το σημείο, η ώρα και η διάρκεια</b> του ατυχήματος. Το run <i>i</i> έχει το ίδιο seed και το ίδιο ατύχημα σε S0A και S0B, ώστε η σύγκριση να είναι δίκαιη.</p>
     </div>
 
-    <div class="mt-12 glass p-5 sm:p-7 reveal">
-      <div class="flex flex-wrap items-end gap-x-6 gap-y-4 mb-6">
+    <div class="mt-10 grid sm:grid-cols-2 xl:grid-cols-3 gap-4" id="mc-cards"></div>
+
+    <div class="mt-6 glass p-5 sm:p-7 reveal">
+      <div class="flex flex-wrap items-center gap-2 mb-5" id="mc-metrics"></div>
+      <div class="grid lg:grid-cols-[1.55fr_1fr] gap-6">
         <div>
-          <div class="eyebrow !text-slate-500 mb-2">Σενάριο</div>
-          <div class="seg" id="mc-sc"><button data-v="S0">S0</button><button data-v="S1">S1</button><button data-v="S2">S2</button><button data-v="S3" class="on">S3</button></div>
+          <canvas id="mc-chart" class="w-full h-[320px] rounded-xl bg-slate-950/50 border hair"></canvas>
+          <div class="mt-2 text-[11.5px] text-slate-500">Κάθε τελεία = ένα run του SUMO · παχιά γραμμή = μέσος όρος · πλαίσιο = 95% διάστημα εμπιστοσύνης του μέσου. Πέρασε το ποντίκι πάνω από μια τελεία για λεπτομέρειες.</div>
+          <div id="mc-tip" class="hidden fixed z-50 glass px-3 py-2 text-[12px] pointer-events-none"></div>
         </div>
-        <div>
-          <div class="eyebrow !text-slate-500 mb-2">Επαναλήψεις (seeds)</div>
-          <div class="seg" id="mc-n"><button data-v="6">6</button><button data-v="12" class="on">12</button><button data-v="24">24</button><button data-v="48">48</button></div>
-        </div>
-        <button id="mc-run" class="btn btn-primary"><svg viewBox="0 0 20 20" class="w-4 h-4 fill-current"><path d="M6 4l11 6-11 6z"/></svg> Τρέξε το Monte Carlo</button>
-        <div class="flex-1 min-w-[220px]">
-          <div class="flex justify-between text-[11px] mono text-slate-500 mb-1.5"><span id="mc-status">έτοιμο</span><span id="mc-pct">0%</span></div>
-          <div class="bar"><i id="mc-bar" class="bg-gradient-to-r from-cy to-vi" style="width:0%"></i></div>
+        <div class="grid gap-3 content-start">
+          <div id="mc-table" class="grid gap-2"></div>
+          <p id="mc-note" class="text-[12.5px] text-slate-400 leading-relaxed"></p>
         </div>
       </div>
+    </div>
 
-      <div class="grid lg:grid-cols-[1.6fr_1fr] gap-6">
-        <div>
-          <canvas id="mc-chart" class="w-full h-[300px] rounded-xl bg-slate-950/50 border hair"></canvas>
-          <div class="mt-2 text-[11.5px] text-slate-500">Κάθε τελεία = ένα seed · ▼ μέσος όρος · λευκή γραμμή = διάμεσος · πλαίσιο = ενδοτεταρτημοριακό εύρος. Μικρότερο = γρηγορότερο ασθενοφόρο.</div>
-        </div>
-        <div class="grid gap-3 content-start" id="mc-stats">
-          <div id="mc-table" class="grid gap-2.5"></div>
-          <p id="mc-note" class="text-[12px] text-slate-500 leading-relaxed"></p>
+    <div class="mt-6 grid lg:grid-cols-[1.55fr_1fr] gap-6">
+      <div class="glass p-5 sm:p-7 reveal">
+        <div class="eyebrow mb-1">Δυναμικό ατύχημα · 60 runs</div>
+        <p class="text-sm text-slate-400 mb-4">Κάθε τελεία είναι ένα ατύχημα σε διαφορετικό σημείο του άξονα, με διαφορετική διάρκεια. Η ίδια λογική βγάζει διαφορετικό κόστος ανάλογα με το πού και πόσο κράτησε.</p>
+        <canvas id="mc-crash" class="w-full h-[260px] rounded-xl bg-slate-950/50 border hair"></canvas>
+      </div>
+      <div class="glass p-6 sm:p-7 reveal d1 content-start">
+        <div class="eyebrow mb-4">Τι σημαίνουν τα μεγέθη</div>
+        <div class="grid gap-3 text-[13.5px] text-slate-300 leading-relaxed">
+          <div><b class="text-white">Συνολική καθυστέρηση</b> = αναμονή για να μπει το όχημα στο δίκτυο (<span class="mono text-slate-400">departDelay</span>) + χαμένος χρόνος μέσα σε αυτό σε σχέση με ελεύθερη ροή (<span class="mono text-slate-400">timeLoss</span>). Αυτό το μέγεθος μετατρέπεται αργότερα σε <b class="text-white">κόστος</b>.</div>
+          <div><b class="text-white">Μετριούνται</b> μόνο τα οχήματα που ήθελαν να ξεκινήσουν μέσα στην ώρα του σεναρίου (3600–7200 s).</div>
+          <div><b class="text-white">95% διάστημα</b>: με 30 runs, ο πραγματικός μέσος όρος βρίσκεται με 95% πιθανότητα μέσα στο πλαίσιο.</div>
+          <div class="rounded-lg bg-slate-950/60 border hair px-3 py-2.5 text-[12.5px] text-slate-400">Δεδομένα: <a class="underline hover:text-white" href="results/mc_summary.csv">mc_summary.csv</a> · <a class="underline hover:text-white" href="results/mc_runs.csv">mc_runs.csv</a> · <a class="underline hover:text-white" href="results/mc_results.json">mc_results.json</a><br><span id="mc-gen"></span></div>
         </div>
       </div>
     </div>
@@ -382,7 +394,7 @@
 <section id="results" class="section bg-gradient-to-b from-transparent via-slate-950/70 to-transparent">
   <div class="mx-auto max-w-[1300px] px-4 sm:px-6">
     <div class="max-w-2xl reveal">
-      <div class="eyebrow mb-3">06 · Αποτελέσματα από το SUMO</div>
+      <div class="eyebrow mb-3">06 · Πρώτα πειράματα στο SUMO</div>
       <h2 class="text-4xl sm:text-5xl font-bold text-white leading-[1.05]">Τι μετρήσαμε<br><span class="grad-text">στην πραγματική προσομοίωση</span></h2>
       <p class="mt-5 text-slate-400 text-[17px] leading-relaxed">Αυτά είναι τα συμπεράσματα του README, από τρεξίματα στο ίδιο το SUMO (όχι από τη μηχανή του browser).</p>
     </div>
@@ -460,17 +472,17 @@
 <span class="tk-k">set</span> SUMO_HOME=C:\Program Files (x86)\Eclipse\Sumo
 pip install traci
 
-<span class="tk-c"># 2. διάλεξε σενάριο στο αρχείο code</span>
-CURRENT_SCENARIO = <span class="tk-s">"S3"</span>   <span class="tk-c"># S0 · S1 · S2 · S3</span>
+<span class="tk-c"># 2. ένα run με GUI</span>
+python monte_carlo.py --gui --single S0B_CRASH 1
 
-<span class="tk-c"># 3. τρέξε</span>
-python code</pre>
+<span class="tk-c"># 3. Monte Carlo: 6 σενάρια × 30 runs → output/mc/</span>
+python monte_carlo.py</pre>
         </div>
         <div class="glass p-6 reveal d2">
           <div class="eyebrow mb-4">Αυτή η σελίδα</div>
           <div class="text-sm text-slate-400 leading-relaxed grid gap-2.5">
             <div><span class="mono text-slate-200">tools/build_data.py</span> διαβάζει τα πραγματικά αρχεία του repo (<span class="mono">osm.net.xml</span>, <span class="mono">s.add.xml</span>, <span class="mono">osm.trips.xml</span>, <span class="mono">map.osm</span>) και παράγει το <span class="mono">assets/data.js</span>.</div>
-            <div><span class="mono text-slate-200">assets/sim.js</span> είναι μια οπτική επανυλοποίηση της λογικής του <span class="mono">code</span> στον browser: Krauss car-following, αλλαγή λωρίδας, priority junctions, προγράμματα σηματοδοτών, σενάρια S0–S3 και Green Wave.</div>
+            <div><span class="mono text-slate-200">assets/sim.js</span> είναι μια οπτική επανυλοποίηση της λογικής του <span class="mono">monte_carlo.py</span> στον browser: Krauss car-following, αλλαγή λωρίδας, priority junctions, προγράμματα σηματοδοτών, σενάρια S0–S3 και Green Wave.</div>
             <div class="rounded-lg bg-slate-950/60 border hair px-3 py-2.5 text-[12.5px] text-slate-500">Δεν είναι το SUMO: ο φυσικός μηχανισμός είναι απλοποιημένος και η ζήτηση βαθμονομημένη (×0.55), ώστε να φαίνονται οι ουρές. Οι πραγματικές μετρήσεις είναι αυτές της ενότητας «Αποτελέσματα».</div>
           </div>
         </div>
@@ -494,7 +506,9 @@ python code</pre>
 <script src="assets/data.js"></script>
 <script src="assets/sim.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/mc_results.js"></script>
 <script src="assets/lab.js"></script>
+<script src="assets/results.js"></script>
 <script src="assets/site.js"></script>
 </body>
 </html>

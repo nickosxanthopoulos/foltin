@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const D = window.ILIO, TS = window.TrafficSim;
-  const { Sim, SCENARIOS, TYPES, TEMPERAMENTS, DT } = TS;
+  const { Sim, SCENARIOS, TYPES, TEMPERAMENTS, DT, WARMUP, AMB_T } = TS;
   const net = TS.buildNet(D), E = net.E;
   const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [].slice.call((r || document).querySelectorAll(s));
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -13,7 +13,7 @@
   const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------------------------------------------------------------- state
-  const S = { scenario: 'S3', gw: true, gps: false, rain: false, heat: true, follow: false, ambient: true, speed: 15, playing: true, seed: 5, ff: null, selected: null, tab: 'tls' };
+  const S = { scenario: 'S0A', traffic: 'S0A', ev: '', gw: true, gps: false, rain: false, heat: true, follow: false, ambient: true, speed: 15, playing: true, seed: 5, ff: null, selected: null, tab: 'tls' };
   let sim = null, acc = 0, heroVisible = true, lastForced = 0, pulses = [], tour = null;
 
   // ---------------------------------------------------------------- canvas + camera
@@ -97,7 +97,7 @@
     }
   }));
   const closedPath = (id, lane) => { const e = E[net.byId.get(id)], p = e.lanes[lane].pts, path = new Path2D(); path.moveTo(p[0], p[1]); for (let k = 2; k < p.length; k += 2) path.lineTo(p[k], p[k + 1]); return path; };
-  const worksEdge = net.byId.get('436872467#0'), accEdge = net.byId.get('436872460');
+  const worksEdge = net.byId.get(TS.WORKS_EDGE);
   P.works = closedPath('436872467#0', 0);
 
   // ---------------------------------------------------------------- colours
@@ -120,14 +120,18 @@
     con.appendChild(d); while (con.childElementCount > 70) con.removeChild(con.firstChild);
     con.scrollTop = con.scrollHeight;
   }
+  // Every run = 1 h warm-up with S0A traffic (fast-forwarded with a progress bar), then the chosen scenario.
+  //   opts.warm : seconds to fast-forward (default WARMUP = 3600; 0 = watch from step 0)
   function newSim(opts) {
     opts = opts || {};
     con.innerHTML = ''; pulses = []; lastForced = 0; S.selected = null; hideInfo();
     sim = new Sim(D, { scenario: S.scenario, seed: S.seed, greenWave: S.gw, dynGps: S.gps, rain: S.rain, ambient: S.ambient ? 1200 : 0, onLog: pushLog });
-    sim.run(opts.warm == null ? 150 : opts.warm);
     acc = 0; prime();
     $('#amb-final').classList.add('hidden');
     updateHud(true);
+    const warm = opts.warm == null ? WARMUP : opts.warm;
+    if (warm > 0) ffTo(warm, opts.done, 'Προθέρμανση: 1 ώρα κανονικής κίνησης (S0A)');
+    else if (opts.done) opts.done();
   }
   function prime() { if (!sim) return; snap(0); snap(1); }
   function snap(which) {
@@ -155,14 +159,14 @@
   }
   function fastForward() {
     const t0 = performance.now();
-    while (sim.t < S.ff.target && performance.now() - t0 < 28) sim.tick();
+    while (sim.t < S.ff.target && performance.now() - t0 < 45) sim.tick();
     const pct = clamp((sim.t - S.ff.from) / Math.max(1, S.ff.target - S.ff.from), 0, 1);
-    $('#ff-b').style.width = (pct * 100).toFixed(0) + '%'; $('#ff-t').textContent = 'Προσομοίωση… step ' + Math.round(sim.t) + ' / ' + Math.round(S.ff.target);
+    $('#ff-b').style.width = (pct * 100).toFixed(0) + '%'; $('#ff-t').textContent = (S.ff.label || 'Προσομοίωση') + ' · step ' + Math.round(sim.t) + ' / ' + Math.round(S.ff.target);
     if (sim.t >= S.ff.target) { const cb = S.ff.done; S.ff = null; $('#ffbar').classList.add('hidden'); acc = 0; prime(); if (cb) cb(); }
   }
-  function ffTo(target, done) {
+  function ffTo(target, done, label) {
     if (sim.t > target) newSim({ warm: 0 });
-    S.ff = { target, from: sim.t, done }; $('#ffbar').classList.remove('hidden');
+    S.ff = { target, from: sim.t, done, label }; $('#ffbar').classList.remove('hidden');
   }
 
   // ---------------------------------------------------------------- render
@@ -316,7 +320,7 @@
         const l = E[worksEdge].lanes[0], mid = TS.posOnPoly(l.pts, l.cum, l.len * .5), [sx, sy] = toScreen(mid[0], mid[1]);
         drawTag(sx, sy - 26, 'ΕΡΓΑ · λωρίδα κλειστή', '#fb923c');
       }
-      if (sim.obstacle && sim.vehicles.indexOf(sim.obstacle) >= 0) { const o = sim.obstacle; if (o._sx !== undefined) { const [sx, sy] = toScreen(o._sx, o._sy); drawTag(sx, sy - 24, 'ΑΤΥΧΗΜΑ', '#fb7185'); } }
+      if (sim.obstacle && sim.vehicles.indexOf(sim.obstacle) >= 0) { const o = sim.obstacle; if (o._sx !== undefined) { const [sx, sy] = toScreen(o._sx, o._sy), left = Math.max(0, Math.round(sim.crash.start + sim.crash.dur - sim.t)); drawTag(sx, sy - 24, 'ΑΤΥΧΗΜΑ · ' + Math.floor(left / 60) + "'" + String(left % 60).padStart(2, '0') + '"', '#fb7185'); } }
       // bus stop
       if (z > 1.4 && D.stops.length) { const st = D.stops[0], e = E[st.e], p = TS.posOnPoly(e.lanes[st.lane].pts, e.lanes[st.lane].cum, (st.a + st.b) / 2), [sx, sy] = toScreen(p[0], p[1]); drawTag(sx, sy - 16, '🚌 bs_0', '#4ade80'); }
     }
@@ -374,9 +378,12 @@
     if (!tlsBuilt) buildTls();
     const vs = sim.vehicles; let stopped = 0, delay = 0, sp = 0; const cnt = [0, 0, 0, 0, 0];
     for (let i = 0; i < vs.length; i++) { const v = vs[i]; if (v.v < 0.1 && !v.forceStop) { stopped++; delay += v.wait; } sp += v.v; const k = TEMPERAMENTS.indexOf(v.temp); if (k >= 0) cnt[k]++; }
-    mVeh.textContent = vs.length; mStop.innerHTML = stopped + '<span class="u">οχ.</span>'; mDelay.innerHTML = Math.round(delay).toLocaleString('el-GR') + '<span class="u">s</span>';
+    mVeh.textContent = vs.length; mStop.innerHTML = stopped + '<span class="u">οχ.</span>'; if (mDelay) mDelay.innerHTML = Math.round(delay).toLocaleString('el-GR') + '<span class="u">s</span>';
     mSpeed.innerHTML = (vs.length ? Math.round(sp / vs.length * 3.6) : 0) + '<span class="u">km/h</span>';
-    mStep.textContent = 'STEP ' + Math.floor(sim.t); mClock.textContent = fmtT(sim.t);
+    mStep.textContent = 'STEP ' + Math.floor(sim.t) + ' · ' + (sim.phase === 'warmup' ? 'WARM-UP (S0A)' : sim.phase === 'scenario' ? sim.scenario.id : 'CLEARANCE');
+    mClock.textContent = fmtT(sim.t);
+    const md = el('m-mdelay'); if (md) md.innerHTML = sim.stats.delayN ? Math.round(sim.stats.delaySum / sim.stats.delayN) + '<span class="u">s/όχ.</span>' : '—';
+    const ph = el('phase-bar'); if (ph) { ph.style.width = clamp(sim.t / 7200 * 100, 0, 100).toFixed(1) + '%'; }
     spark(el('ch-main'), sim.stats.series, [{ k: 'n', c: '#22d3ee', fill: true }, { k: 'stopped', c: '#fb7185', fill: true }]);
     // ambulance
     const info = sim.ambInfo(), st = el('amb-status');
@@ -390,7 +397,7 @@
       el('amb-el').textContent = Math.round(sim.amb.total) + ' s'; el('amb-rem').textContent = '0 m'; el('amb-v').textContent = '—'; el('amb-bar').style.width = '100%'; el('amb-next').textContent = '—';
       const f = el('amb-final'); f.classList.remove('hidden'); f.innerHTML = '<b>Τερματισμός σε ' + Math.round(sim.amb.total) + ' s</b> · step ' + Math.round(sim.amb.end) + (S.gw ? ' · ' + sim.amb.forced.length + ' forced green' : ' · χωρίς Green Wave');
     } else {
-      st.textContent = sim.t < 1900 ? 'αναμονή step 1900' : 'εισαγωγή…'; st.className = 'text-[11px] mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400';
+      st.textContent = sim.t < AMB_T ? 'αναμονή step ' + AMB_T : 'εισαγωγή…'; st.className = 'text-[11px] mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400';
       el('amb-el').textContent = '—'; el('amb-rem').textContent = '—'; el('amb-v').textContent = '—'; el('amb-bar').style.width = '0%'; el('amb-next').textContent = '—';
     }
     el('amb-forced').textContent = sim.amb.forced.length; el('amb-rr').textContent = sim.amb.reroutes;
@@ -467,12 +474,19 @@
   function setPlaying(p) { S.playing = p; el('ic-pause').classList.toggle('hidden', !p); el('ic-play').classList.toggle('hidden', p); }
   function setSpeed(v) { S.speed = v; $$('#speeds button').forEach((b) => b.classList.toggle('on', +b.dataset.speed === v)); }
   function setScenario(id, keepSim) {
-    S.scenario = id; $$('#scs .chip').forEach((c) => c.classList.toggle('on', c.dataset.sc === id)); if (!keepSim) newSim();
+    const sc = TS.scenarioOf(id); S.scenario = sc.id; S.traffic = sc.traffic; S.ev = sc.ev;
+    $$('#scs [data-tr]').forEach((c) => c.classList.toggle('on', c.dataset.tr === S.traffic));
+    $$('#scs [data-ev]').forEach((c) => c.classList.toggle('on', c.dataset.ev === S.ev));
+    const d = el('sc-desc'); if (d) d.textContent = sc.desc;
+    if (!keepSim) newSim({ done: () => { if (sc.ev) setSpeed(15); } });
   }
+  const scId = () => S.traffic + (S.ev ? '_' + S.ev : '');
   function setFollow(on) { S.follow = on; el('t-follow').classList.toggle('on', on); }
   function setSwitch(id, key, on) { S[key] = on; el(id).classList.toggle('on', on); }
   $$('#speeds button').forEach((b) => b.addEventListener('click', () => setSpeed(+b.dataset.speed)));
-  $$('#scs .chip').forEach((c) => c.addEventListener('click', () => { stopTour(); setScenario(c.dataset.sc); }));
+  $$('#scs [data-tr]').forEach((c) => c.addEventListener('click', () => { stopTour(); S.traffic = c.dataset.tr; setScenario(scId()); }));
+  $$('#scs [data-ev]').forEach((c) => c.addEventListener('click', () => { stopTour(); S.ev = c.dataset.ev; setScenario(scId()); }));
+  const bw = el('btn-warm'); if (bw) bw.addEventListener('click', () => { stopTour(); fadeTitle(1); newSim({ warm: 0 }); setPlaying(true); setSpeed(120); });
   el('btn-play').addEventListener('click', () => setPlaying(!S.playing));
   el('btn-reset').addEventListener('click', (e) => { stopTour(); fadeTitle(1); if (e.shiftKey) S.seed = (Math.random() * 1e6) | 0; newSim(); });
   el('t-gw').addEventListener('click', () => { setSwitch('t-gw', 'gw', !S.gw); sim.greenWave = S.gw; if (!S.gw && sim.activeTls !== null) { sim.tlsOverride.delete(sim.activeTls); sim.activeTls = null; } });
@@ -488,7 +502,7 @@
 
   function goAmbulance(opts) {
     opts = opts || {}; fadeTitle(.15);
-    ffTo(1888, () => { setPlaying(true); setSpeed(opts.speed || 6); setFollow(true); camTo(cam.x, cam.y, 1.3); });
+    ffTo(AMB_T - 12, () => { setPlaying(true); setSpeed(opts.speed || 6); setFollow(true); camTo(cam.x, cam.y, 1.3); });
   }
 
   // ---------------------------------------------------------------- guided tour
@@ -497,20 +511,20 @@
   function stopTour() { if (!tour) return; tour = null; capEl.classList.add('hide'); el('btn-tour').innerHTML = '<svg viewBox="0 0 20 20" class="w-4 h-4 fill-current"><path d="M6 4l11 6-11 6z"/></svg> Ξενάγηση'; }
   function startTour() {
     if (tour) { stopTour(); return; }
-    S.scenario = 'S3'; setSwitch('t-gw', 'gw', true); setSwitch('t-gps', 'gps', false); setSwitch('t-rain', 'rain', false); setFollow(false);
-    setScenario('S3', true); newSim({ warm: 0 }); setPlaying(true); setSpeed(60);
+    setSwitch('t-gw', 'gw', true); setSwitch('t-gps', 'gps', false); setSwitch('t-rain', 'rain', false); setFollow(false);
+    setScenario('S0B_WORKS', true);
     fitBox({ x0: corridor.x0 - 80, y0: corridor.y0 - 80, x1: corridor.x1 + 80, y1: corridor.y1 + 80 }, 0.05, false);
     tour = { i: 0, fired: new Set() }; fadeTitle(.1);
     el('btn-tour').innerHTML = '■ Τέλος ξενάγησης';
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    caption('STEP 0 · BASELINE', 'Σενάριο <b>S3</b>. Ρέουν <b>2.600 οχ./ώρα</b> στον κεντρικό άξονα και 3 γειτονιές. Κάθε όχημα έχει δική του <b>ψυχολογία οδηγού</b>.');
+    caption('WARM-UP · 1 ΩΡΑ', 'Πρώτα τρέχει <b>1 ώρα κανονικής κίνησης (S0A)</b> ώστε το δίκτυο να είναι ήδη γεμάτο — όπως ζήτησε ο καθηγητής. Μετά ξεκινά το σενάριο <b>S0B + έργα</b>.');
+    newSim({ warm: WARMUP - 40, done: () => { setPlaying(true); setSpeed(15); } });
   }
   const TOUR = [
-    { t: 420, run() { setSpeed(90); caption('ΖΩΝΤΑΝΗ ΣΥΜΦΟΡΗΣΗ', 'Το <b>heatmap</b> χρωματίζει τους δρόμους από γαλάζιο (ελεύθερο) σε κόκκινο. Τα φανάρια ακολουθούν τα προγράμματα του <span class="mono">osm.net.xml</span>.'); } },
-    { t: 940, run() { setSpeed(10); const l = E[worksEdge].lanes[0], m = TS.posOnPoly(l.pts, l.cum, l.len * .5); camTo(m[0], m[1], 3.2); caption('STEP 1000 · ΕΡΓΑ', 'Το TraCI καλεί <span class="mono">setDisallowed("436872467#0_0", ["all"])</span>: η δεξιά λωρίδα κλείνει.'); } },
-    { t: 1070, run() { setSpeed(40); fitBox({ x0: corridor.x0 - 80, y0: corridor.y0 - 80, x1: corridor.x1 + 80, y1: corridor.y1 + 80 }, 0.05, false); caption('ΑΠΟΤΕΛΕΣΜΑ', 'Μία λωρίδα αντί για δύο: η <b>ουρά</b> ξεχειλίζει προς τα πίσω και η συνολική καθυστέρηση εκτοξεύεται.'); } },
-    { t: 1500, run() { setSpeed(120); caption('ΣΥΝΕΧΙΖΟΥΜΕ…', 'Το ασθενοφόρο θα μπει στο δίκτυο στο <b>step 1900</b>…'); } },
-    { t: 1872, run() { setSpeed(8); setFollow(true); camTo(cam.x, cam.y, 1.25); caption('STEP 1900 · AMBULANCE_01', 'Μπαίνει στη διαδρομή. Κάθε δευτερόλεπτο το Python ρωτά <span class="mono">getNextTLS()</span> — δείτε τον <b class="text-em">πράσινο κύκλο 400 m</b>.'); } },
+    { t: WARMUP - 30, run() { setSpeed(10); const l = E[worksEdge].lanes[0], m = TS.posOnPoly(l.pts, l.cum, l.len * .5); camTo(m[0], m[1], 3.2); caption('STEP 3600 · ΑΙΧΜΗ + ΕΡΓΑ', 'Η κίνηση ανεβαίνει <b>+30%</b> (×0.91) και το TraCI καλεί <span class="mono">setDisallowed("436872467#0_0", ["all"])</span>: η δεξιά λωρίδα κλείνει.'); } },
+    { t: WARMUP + 150, run() { setSpeed(40); fitBox({ x0: corridor.x0 - 80, y0: corridor.y0 - 80, x1: corridor.x1 + 80, y1: corridor.y1 + 80 }, 0.05, false); caption('ΑΠΟΤΕΛΕΣΜΑ', 'Μία λωρίδα αντί για δύο: η <b>ουρά</b> ξεχειλίζει προς τα πίσω. Στο SUMO η μέση καθυστέρηση ανεβαίνει από <b>93 s</b> σε <b>231 s</b> ανά όχημα.'); } },
+    { t: WARMUP + 500, run() { setSpeed(120); caption('ΣΥΝΕΧΙΖΟΥΜΕ…', 'Το ασθενοφόρο θα μπει στο δίκτυο στο <b>step ' + AMB_T + '</b>…'); } },
+    { t: AMB_T - 28, run() { setSpeed(8); setFollow(true); camTo(cam.x, cam.y, 1.25); caption('STEP ' + AMB_T + ' · AMBULANCE_01', 'Μπαίνει στη διαδρομή. Κάθε δευτερόλεπτο το Python ρωτά <span class="mono">getNextTLS()</span> — δείτε τον <b class="text-em">πράσινο κύκλο 400 m</b>.'); } },
   ];
   function tourStep() {
     if (!tour) return;
@@ -528,7 +542,7 @@
   function frame(now) {
     const dtReal = Math.min(0.1, (now - last) / 1000); last = now; frames++;
     if (heroVisible && sim) {
-      if (S.ff) fastForward();
+      if (S.ff) { fastForward(); if (S.ff && (frames % 8)) { updateHud(false); requestAnimationFrame(frame); return; } }   // fast-forward: redraw the map only every 8th frame
       else if (S.playing) advance(dtReal);
       if (tour) tourStep();
       // camera
@@ -556,8 +570,11 @@
       if (o.gps != null) { setSwitch('t-gps', 'gps', o.gps); }
       newSim({ warm: 0 }); setPlaying(true); setFollow(false);
       if (o.speed) setSpeed(o.speed);
-      if (o.ff) ffTo(o.ff, () => { if (o.follow) { setFollow(true); camTo(cam.x, cam.y, 1.3); } if (o.focus) focus(o.focus, o.zoom); setSpeed(o.after || 6); });
-      else if (o.focus) focus(o.focus, o.zoom);
+      let ff = o.ff == null ? WARMUP : o.ff, foc = o.focus;
+      if (ff === 'crash') { ff = sim.crash ? Math.floor(sim.crash.t) - 15 : WARMUP; foc = sim.crash ? E[sim.crash.edge].id : foc; }
+      if (ff === 'amb') ff = AMB_T - 12;
+      if (ff) ffTo(ff, () => { if (o.follow) { setFollow(true); camTo(cam.x, cam.y, 1.3); } if (foc) focus(foc, o.zoom); setSpeed(o.after || 6); }, ff <= WARMUP ? 'Προθέρμανση: 1 ώρα κανονικής κίνησης (S0A)' : 'Προσομοίωση');
+      else if (foc) focus(foc, o.zoom);
       if (o.tab) { $$('#tabs .tab').forEach((t) => { if (t.dataset.tab === o.tab) t.click(); }); }
     },
     focus,
@@ -567,7 +584,8 @@
 
   // ---------------------------------------------------------------- boot
   resize(); fitCorridor(true);
-  newSim();
+  setScenario('S0A', true);
+  newSim();                         // fast-forwards the 1 h warm-up, then plays the scenario hour live
   setSpeed(15); setPlaying(!reduceMotion);
   requestAnimationFrame(frame);
 })();

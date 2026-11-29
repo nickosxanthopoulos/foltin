@@ -3,9 +3,11 @@
  *
  *  It runs on the REAL network (osm.net.xml -> assets/data.js) and re-implements,
  *  in the browser, the logic of the Python file `code`:
- *    - flows of osm.rou.xml  (main_stubborn / main_smart / bg_traffic_1..3 / city_bus / trucks_main)
- *    - scenarios S0..S3  (scale, accident on edge 436872460, lane closure 436872467#0_0)
- *    - AMBULANCE_01 departing at step 1900 + dynamic GREEN WAVE through TraCI-like calls
+ *    - the calibrated demand of monte_carlo.py (DEMAND_VPH: main road 1000 veh/h at 100 %)
+ *    - timeline of monte_carlo.py: 1 h warm-up with S0A traffic, then the scenario hour
+ *    - scenarios S0A / S0B, each alone, with a CRASH (random edge of the main road, random time and
+ *      duration) or with WORKS (lane 436872467#0_0 closed)
+ *    - AMBULANCE_01 departing at step 4500 + dynamic GREEN WAVE through TraCI-like calls
  *    - Krauss-like car following, lane changing, priority junctions, traffic-light programs
  *
  *  It is a visual re-implementation, NOT the SUMO engine: numbers are indicative.
@@ -41,15 +43,23 @@
     ambient:    { len: 4.5, w: 1.9, col: '#94a3b8', maxV: 40, a: 2.6, b: 4.5 },
   };
 
-  // ------------------------------------------------------------------ scenarios (exact numbers of `code`)
+  // ------------------------------------------------------------------ scenarios (same as monte_carlo.py)
+  const WARMUP = 3600, SCEN_END = 7200, AMB_T = 4500, WARM_SCALE = 0.7, TELEPORT = 300;
+  const WORKS_EDGE = '436872467#0';
+  const CRASH_START = [3900, 4800], CRASH_DUR = [900, 2400];
   const SCENARIOS = {
-    S0: { id: 'S0', name: 'Baseline off-peak', scale: 0.7, teleport: -1, desc: 'Κανονική κίνηση (scale 0.7) – χωρίς διαταραχή.' },
-    S1: { id: 'S1', name: 'Αυξημένη κίνηση',   scale: 0.9, teleport: -1, desc: 'Scale 0.9 – περισσότερα οχήματα στον ίδιο δρόμο.' },
-    S2: { id: 'S2', name: 'Ατύχημα',            scale: 0.8, teleport: -1, desc: 'Step 1000: ακινητοποιείται όχημα στην edge 436872460.' },
-    S3: { id: 'S3', name: 'Έργα (1 λωρίδα)',    scale: 0.8, teleport: 150, desc: 'Step 1000: κλείνει η λωρίδα 436872467#0_0 (setDisallowed).' },
+    S0A:       { id: 'S0A',       traffic: 'S0A', ev: '',      name: 'Κανονική κίνηση',      scale: 0.70, crash: false, works: false, teleport: TELEPORT, desc: 'Κανονική κίνηση (×0.70) – χωρίς διαταραχή.' },
+    S0A_CRASH: { id: 'S0A_CRASH', traffic: 'S0A', ev: 'CRASH', name: 'Κανονική + ατύχημα',    scale: 0.70, crash: true,  works: false, teleport: TELEPORT, desc: 'Κανονική κίνηση (×0.70) + ατύχημα σε τυχαίο σημείο του κεντρικού άξονα.' },
+    S0A_WORKS: { id: 'S0A_WORKS', traffic: 'S0A', ev: 'WORKS', name: 'Κανονική + έργα',       scale: 0.70, crash: false, works: true,  teleport: TELEPORT, desc: 'Κανονική κίνηση (×0.70) + έργα: κλείνει η λωρίδα 436872467#0_0.' },
+    S0B:       { id: 'S0B',       traffic: 'S0B', ev: '',      name: 'Αιχμή (+30%)',          scale: 0.91, crash: false, works: false, teleport: TELEPORT, desc: 'Ώρα αιχμής (+30% → ×0.91) – χωρίς διαταραχή.' },
+    S0B_CRASH: { id: 'S0B_CRASH', traffic: 'S0B', ev: 'CRASH', name: 'Αιχμή + ατύχημα',       scale: 0.91, crash: true,  works: false, teleport: TELEPORT, desc: 'Ώρα αιχμής (×0.91) + ατύχημα σε τυχαίο σημείο του κεντρικού άξονα.' },
+    S0B_WORKS: { id: 'S0B_WORKS', traffic: 'S0B', ev: 'WORKS', name: 'Αιχμή + έργα',          scale: 0.91, crash: false, works: true,  teleport: TELEPORT, desc: 'Ώρα αιχμής (×0.91) + έργα: κλείνει η λωρίδα 436872467#0_0.' },
   };
+  const ALIAS = { S0: 'S0A', S1: 'S0B', S2: 'S0B_CRASH', S3: 'S0B_WORKS' };     // old scenario names
+  const scenarioOf = (id) => SCENARIOS[ALIAS[id] || id] || SCENARIOS.S0A;
 
   const DT = 0.5;              // simulation tick (s)
+  let CAL = 1.0;               // demand factor of the browser engine (set below after calibration)
   const MINGAP = 2.2;
   const KMH = 3.6;
 
@@ -130,14 +140,14 @@
       this.D = D; this.net = buildNet(D);
       this.seed = opts.seed == null ? 1 : opts.seed;
       this.rng = mulberry32(this.seed);
-      this.scenario = SCENARIOS[opts.scenario || 'S3'];
+      this.scenario = scenarioOf(opts.scenario || 'S0A');
       this.greenWave = opts.greenWave !== false;
       this.dynGps = opts.dynGps !== false;
       this.rain = !!opts.rain;
       this.ambientRate = opts.ambient == null ? 1200 : opts.ambient;       // veh/h of background random trips
       this.maxGreen = opts.maxPressure || false;
       this.scaleOverride = opts.scale || null;
-      this.cal = opts.cal == null ? 0.55 : opts.cal;               // demand calibration of the browser engine (simplified junction model)
+      this.cal = opts.cal == null ? CAL : opts.cal;                // demand calibration of the browser engine (simplified junction model)
       this.noAmbulance = !!opts.noAmbulance;
       this.t = 0; this.step = 0;
       this.vehicles = []; this.pending = []; this.byId = new Map();
@@ -150,13 +160,16 @@
       this.detA = this.net.byId.get('436872467#0'); this.detB = this.net.byId.get('436872455'); this.det = [];
       this.tlsOverride = new Map(); this.activeTls = null;
       this.tlsPhaseT = this.net.tls.map(() => 0);
-      this.stats = { arrived: 0, teleports: 0, spawned: 0, forced: 0, series: [] };
+      this.stats = { arrived: 0, teleports: 0, spawned: 0, forced: 0, series: [], delaySum: 0, delayN: 0 };
       this.ambulance = null; this.amb = { start: -1, end: -1, entered: false, forced: [], reroutes: 0, wait: 0 };
       this.bus = { start: -1, end: -1 };
       this.obstacle = null; this.accident = false; this.construction = false;
       this.flows = this._makeFlows();
       this.truckEntered = false; this.firstTruckStep = -1;
-      this.emit('[SCENARIO] ' + this.scenario.id + ' Active: ' + this.scenario.desc + (this.greenWave ? '' : ' (Green Wave OFF)'));
+      this.crash = this.scenario.crash ? this._planCrash() : null;
+      this.emit('[WARM-UP] 0–' + WARMUP + ' s: κανονική κίνηση S0A (×' + WARM_SCALE + ') για να γεμίσει το δίκτυο');
+      this.emit('[SCENARIO] ' + this.scenario.id + ' από το step ' + WARMUP + ': ' + this.scenario.desc + (this.greenWave ? '' : ' (Green Wave OFF)'));
+      if (this.crash) this.emit('[MONTE CARLO] Ατύχημα: edge ' + this.net.E[this.crash.edge].id + ' · step ' + Math.round(this.crash.t) + ' · διάρκεια ' + Math.round(this.crash.dur) + ' s');
     }
 
     emit(msg, kind) {
@@ -165,23 +178,34 @@
       if (this.onLog) this.onLog(m);
     }
 
-    get scale() { return this.scaleOverride != null ? this.scaleOverride : this.scenario.scale; }
+    get scale() { return this.scaleOverride != null ? this.scaleOverride : (this.t < WARMUP ? WARM_SCALE : this.scenario.scale); }
+    get phase() { return this.t < WARMUP ? 'warmup' : this.t < SCEN_END ? 'scenario' : 'clearance'; }
+
+    // crash of monte_carlo.py: random edge of the main road (>= 2 lanes, >= 50 m, not first / last),
+    // random start 5–20 min into the scenario and random duration 15–40 min. Own RNG so that the
+    // warm-up is identical in every scenario (same seed = same warm-up).
+    _planCrash() {
+      const r = mulberry32(this.seed * 7919 + 13), E = this.net.E, M = this.net.routes.main;
+      const cands = M.slice(1, -1).filter((i) => E[i].n >= 2 && E[i].len >= 50);
+      const pick = cands.length ? cands : M.slice(1, -1);
+      return { cands: pick, edge: pick[Math.floor(r() * pick.length)], t: CRASH_START[0] + r() * (CRASH_START[1] - CRASH_START[0]),
+               dur: CRASH_DUR[0] + r() * (CRASH_DUR[1] - CRASH_DUR[0]), rng: r, done: false, cleared: false, start: -1, tries: 0 };
+    }
 
     // ---------------------------------------------------------------- demand (osm.rou.xml)
     _makeFlows() {
       const R = this.net.routes;
       const f = (id, type, vph, route, t0, t1, extra) => Object.assign({ id, type, vph, route, t0, t1, acc: this.rng() * 0.5, sub: id }, extra || {});
-      const list = [
-        f('main_stubborn', 'normal_car', 1700, R.main, 0, 3600),
-        f('main_smart', 'smart_car', 900, R.main, 0, 3600),
-        f('bg_traffic_1', 'normal_car', 460, R.bg1, 0, 3600),
-        f('bg_traffic_2', 'normal_car', 460, R.bg2, 0, 3600),
-        f('bg_traffic_3', 'normal_car', 480, R.bg3, 0, 3600),
-        f('city_bus', 'bus_type', 10, R.bus, 1200, 3600),
-        f('trucks_main', 'freight_truck', 0.2 * 3600, R.main, 0, 3600),          // probability 0.2 / s  (~ 720/h)
+      // DEMAND_VPH of monte_carlo.py (veh/h at 100 %), warm-up + scenario hour
+      return [
+        f('main_stubborn', 'normal_car', 600, R.main, 0, SCEN_END),
+        f('main_smart', 'smart_car', 320, R.main, 0, SCEN_END),
+        f('trucks_main', 'freight_truck', 80, R.main, 0, SCEN_END),
+        f('bg_traffic_1', 'normal_car', 460, R.bg1, 0, SCEN_END),
+        f('bg_traffic_2', 'normal_car', 460, R.bg2, 0, SCEN_END),
+        f('bg_traffic_3', 'normal_car', 480, R.bg3, 0, SCEN_END),
+        f('city_bus', 'bus_type', 10, R.bus, 1200, SCEN_END),
       ];
-      list.find((x) => x.id === 'trucks_main').vph = 0;                          // trucks are inserted by TraCI every 45 s (see step())
-      return list;
     }
 
     // ---------------------------------------------------------------- vehicle creation
@@ -199,6 +223,8 @@
         prevLane: -1, blend: 1, stopT: 0, stopped: false, forceStop: false, lcT: 0, rrT: this.t + 5 + rng() * 25,
         yieldT: 0, dest: route[route.length - 1], tripT: 0, busStopDone: false, color: null, accum: 0,
       }, extra || {});
+      let ff = 0; for (const i of v.route) ff += this.net.E[i].len / Math.min(this.net.E[i].v, v.maxV);
+      v.ffT = ff;                                                   // free-flow travel time (for timeLoss)
       return v;
     }
 
@@ -387,17 +413,30 @@
       const wholeSec = Math.abs(this.t - Math.round(this.t)) < 1e-6;
 
       // ---- scenario events (TraCI) -----------------------------------------------------
-      if (this.scenario.id === 'S3' && !this.construction && this.t >= 1000) {
-        this.construction = true; this.closed.add(this.net.byId.get('436872467#0') + '_0');
-        this.emit('[SCENARIO S3] ERGA: H deksia lwrida kleise sto step ' + this.step + ' logw ergwn!', 'warn');
+      if (this.t >= WARMUP && !this._scStarted) { this._scStarted = true; this.emit('[SCENARIO] Τέλος warm-up – ξεκινά το ' + this.scenario.id + ' (×' + this.scenario.scale + ')', 'warn'); }
+      if (this.scenario.works && !this.construction && this.t >= WARMUP) {
+        this.construction = true; this.closed.add(this.net.byId.get(WORKS_EDGE) + '_0');
+        this.emit('[ΕΡΓΑ] setDisallowed("' + WORKS_EDGE + '_0", ["all"]): η δεξιά λωρίδα κλείνει στο step ' + this.step, 'warn');
       }
-      if (this.scenario.id === 'S2' && !this.accident && this.t >= 1000) {
-        const ei = this.net.byId.get('436872460');
-        const cars = []; for (let l = 0; l < E[ei].n; l++) for (const o of this.lanes[ei][l].list) if (!o.ghost && o.type !== 'ambulance_type') cars.push(o);
+      const C = this.crash;
+      if (C && !C.done && this.t >= C.t) {
+        // like monte_carlo.py: one car on the crash edge stops for C.dur seconds
+        const ei = C.edge, cars = [];
+        for (let l = 0; l < E[ei].n; l++) for (const o of this.lanes[ei][l].list) if (!o.ghost && o.type !== 'ambulance_type' && o.type !== 'bus_type' && o.pos > 10 && o.pos < E[ei].lanes[l].len - 8) cars.push(o);
         if (cars.length) {
-          const c = cars[0]; c.lane = 0; c.forceStop = true; c.v = 0; c.color = '#ef4444'; c.alarm = true; this.obstacle = c; this.accident = true;
-          this.emit('[SCENARIO S2] ATYXHMA: Το όχημα ' + c.id + ' τράκαρε και έμεινε ακινητοποιημένο!', 'warn');
+          const c = cars[Math.floor(C.rng() * cars.length)];
+          c.forceStop = true; c.v = 0; c.color = '#ef4444'; c.alarm = true; this.obstacle = c; this.accident = true;
+          C.done = true; C.start = this.t;
+          this.emit('[ΑΤΥΧΗΜΑ] setStop: το ' + c.id + ' ακινητοποιήθηκε στην ' + E[ei].id + ' για ' + Math.round(C.dur) + ' s', 'warn');
+        } else if (this.t - C.t > 300 && C.tries < 5 && C.cands.length > 1) {
+          C.tries++; const o = C.cands.filter((x) => x !== C.edge); C.edge = o[Math.floor(C.rng() * o.length)]; C.t = this.t;
         }
+      }
+      if (C && C.done && !C.cleared && this.t >= C.start + C.dur) {
+        C.cleared = true; const c = this.obstacle;
+        if (c) { c.forceStop = false; c.alarm = false; c.color = null; c.wait = 0; }
+        this.obstacle = null;
+        this.emit('[ΑΤΥΧΗΜΑ] Ο δρόμος καθάρισε μετά από ' + Math.round(C.dur) + ' s', 'info');
       }
 
       // ---- demand ---------------------------------------------------------------------
@@ -416,11 +455,7 @@
           this.pending.push({ flow: { type: 'ambient', route: r, id: 'ambient' }, t: this.t });
         }
       }
-      // TraCI trucks: every 45 s (step % 45 == 0), until 3600
-      if (wholeSec && this.step > 0 && this.step <= 3600 && this.step % 45 === 0) {
-        this.pending.push({ flow: { type: 'freight_truck', route: this.net.routes.main, id: 'trucks_main_' + this.step }, t: this.t, name: 'trucks_main_' + this.step });
-      }
-      if (!this.noAmbulance && !this._ambQueued && this.t >= 1900) {
+      if (!this.noAmbulance && !this._ambQueued && this.t >= AMB_T) {
         this._ambQueued = true;
         this.pending.unshift({ flow: { type: 'ambulance_type', route: this.net.routes.main, id: 'AMBULANCE_01' }, t: this.t, prio: true });
       }
@@ -430,6 +465,7 @@
         for (const p of this.pending) {
           const T = p.flow.type;
           let v = this.makeVehicle(T, p.flow.route, p.name ? { id: p.name } : {});
+          v.tSched = p.t;                                            // scheduled departure (departDelay = insertion - tSched)
           if (T === 'smart_car') v.smart = true;
           if (T === 'ambulance_type') { v.smart = this.dynGps; }
           if (T === 'ambient') v.color = null;
@@ -439,11 +475,11 @@
           if (!ins && T === 'ambulance_type' && this.t - p.t >= 15) {
             const R = p.flow.route;
             for (let k = 1; k < Math.min(R.length - 1, 12) && !ins; k++) {
-              const v2 = this.makeVehicle(T, R.slice(k), {}); v2.smart = this.dynGps;
+              const v2 = this.makeVehicle(T, R.slice(k), {}); v2.smart = this.dynGps; v2.tSched = p.t;
               if (this.tryInsert(v2)) { v = v2; ins = true; this.emit('[INFO] Entry road blocked - AMBULANCE_01 enters at edge ' + this.net.E[R[k]].id + ' (+' + Math.round(this.t - p.t) + ' s)', 'amb'); }
             }
           }
-          if (!ins) { if (this.t - p.t < 120 || T === 'ambulance_type') rest.push(p); else this.stats.dropped = (this.stats.dropped || 0) + 1; }
+          if (!ins) { if (this.t - p.t < 600 || T === 'ambulance_type') rest.push(p); else this.stats.dropped = (this.stats.dropped || 0) + 1; }
           else {
             if (T === 'ambulance_type') {
               this.ambulance = v; this.amb.start = this.t; this.amb.entered = true;
@@ -569,6 +605,7 @@
         }
         // time-to-teleport (SUMO --time-to-teleport)
         const tt = this.scenario.teleport > 0 ? this.scenario.teleport : 900;
+        if (v.forceStop) v.wait = 0;
         if (v.wait > tt && !v.forceStop && v.type !== 'ambulance_type') { removed.push(v); this.stats.teleports++; if (this.stats.teleports < 6 || this.stats.teleports % 10 === 0) this.emit('[TELEPORT] ' + v.id + ' @' + e.id + ' αφαιρέθηκε μετά από ' + Math.round(v.wait) + ' s αναμονής (--time-to-teleport ' + this.scenario.teleport + ')', 'warn'); }
         if (v.blend < 1) v.blend = Math.min(1, v.blend + dt / 1.4);
       }
@@ -640,6 +677,10 @@
 
     _arrive(v) {
       this.stats.arrived++; this.leave[v.route[v.ri]]++;
+      // total delay of monte_carlo.py = waiting to enter + time lost inside, for trips scheduled in the scenario hour
+      if (v.tSched >= WARMUP && v.tSched < SCEN_END && v.type !== 'ambulance_type' && v.type !== 'ambient') {
+        this.stats.delaySum += Math.max(0, (this.t - v.tSched) - v.ffT); this.stats.delayN++;
+      }
       if (v === this.ambulance) {
         this.amb.end = this.t; this.amb.total = this.t - this.amb.start;
         this.emit('!!! TO ASTHENOFORO (AMBULANCE_01) EFTASE STON PROORISMO TOU !!!  --> Synolikos Xronos Diadromhs: ' + Math.round(this.amb.total) + ' deuterolepta (Step ' + this.step + ').', 'amb');
@@ -654,7 +695,7 @@
       let stopped = 0, delay = 0, sp = 0;
       for (const v of this.vehicles) { if (v.wait > 0) { stopped++; delay += v.wait; } sp += v.v; }
       const n = this.vehicles.length;
-      const s = { t: Math.round(this.t), n, stopped, delay: Math.round(delay), meanV: n ? sp / n : 0, arrived: this.stats.arrived };
+      const s = { t: Math.round(this.t), n, stopped, delay: Math.round(delay), meanV: n ? sp / n : 0, arrived: this.stats.arrived, pend: this.pending.length };
       this.stats.series.push(s); if (this.stats.series.length > 720) this.stats.series.shift();
       this.det.push({ t: s.t, a: this.enter[this.detA], b: this.leave[this.detB] }); if (this.det.length > 720) this.det.shift();
       return s;
@@ -682,6 +723,6 @@
     run(seconds) { const n = Math.round(seconds / DT); for (let i = 0; i < n; i++) this.tick(); }
   }
 
-  root.TrafficSim = { Sim, SCENARIOS, TYPES, TEMPERAMENTS, DT, buildNet, connector, posOnPoly, mulberry32 };
+  root.TrafficSim = { Sim, SCENARIOS, ALIAS, scenarioOf, WARMUP, SCEN_END, AMB_T, WORKS_EDGE, TYPES, TEMPERAMENTS, DT, buildNet, connector, posOnPoly, mulberry32 };
   if (typeof module !== 'undefined') module.exports = root.TrafficSim;
 })(typeof window !== 'undefined' ? window : globalThis);

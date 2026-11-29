@@ -116,36 +116,48 @@
     return out + (com ? '<span class="tk-c">' + esc(com) + '</span>' : '');
   }
   const run = (o) => () => { scrollHero(); setTimeout(() => window.Hero.run('x', o), 450); };
+  const toLab = () => () => document.getElementById('lab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // line ranges are found in monte_carlo.py by text anchors, so they stay right when the script changes
+  const CODE = D.code;
+  const findLine = (str, from) => { for (let i = from || 0; i < CODE.length; i++) if (CODE[i].indexOf(str) >= 0) return i; return -1; };
+  function rangeOf(a, b, extra) {
+    const s0 = Math.max(0, findLine(a)), e0 = findLine(b, s0 + 1); const e = (e0 < 0 ? Math.min(CODE.length - 1, s0 + 25) : e0) + (extra || 0);
+    return [s0 + 1, Math.min(CODE.length, e + 1)];
+  }
+  function hlOf(r, list) { const out = []; list.forEach((str) => { const k = findLine(str, r[0] - 1); if (k >= 0 && k < r[1]) out.push(k + 1); }); return out; }
   const STEPS = [
-    { t: 'Επιλογή σεναρίου', r: [19, 42], h: [22, 28, 31, 34, 36, 38],
-      d: 'Μία μεταβλητή ορίζει όλο το πείραμα. Κάθε σενάριο περνά διαφορετικό <span class="mono">--scale</span> (πυκνότητα κίνησης) και <span class="mono">--time-to-teleport</span> στο SUMO. Στο S3 το teleport είναι 150 s για να μη μείνει μόνιμο gridlock.',
-      acts: [['S1 · +Κίνηση', run({ scenario: 'S1', speed: 40, focus: '436872460', zoom: 1.0 })], ['S0 · Baseline', run({ scenario: 'S0', speed: 40 })]] },
-    { t: 'Εκκίνηση μέσω TraCI', r: [44, 61], h: [46, 59, 60],
-      d: 'Το <span class="mono">traci.start()</span> ανοίγει το SUMO και δίνει τον έλεγχο στο Python. Το loop προχωρά την προσομοίωση <b class="text-white">1 δευτερόλεπτο</b> κάθε φορά — εδώ το δίνει στη σελίδα ως τα steps του hero.',
-      acts: [['Δες το step counter', run({ speed: 15, tab: 'tls' })]] },
-    { t: 'Ροή φορτηγών κάθε 45 s', r: [62, 90], h: [65, 72, 78],
-      d: 'Κάθε 45 steps (~80 φορτηγά/ώρα) το Python βρίσκει διαδρομή με <span class="mono">findRoute()</span> και προσθέτει όχημα τύπου <span class="mono">freight_truck</span> (12 m, max 15 m/s). Τα <b class="text-amber-500">καφέ</b> οχήματα στον χάρτη είναι αυτά.',
-      acts: [['Δες τα φορτηγά', run({ scenario: 'S0', speed: 30, focus: '66113514#0', zoom: 2.2 })]] },
-    { t: 'Διαταραχές: έργα & ατύχημα', r: [108, 135], h: [108, 115, 116, 119, 129, 132],
-      d: 'Στο step 1000: <b class="text-white">S2</b> ακινητοποιεί το πρώτο όχημα της edge <span class="mono">436872460</span> (αλάρμ), <b class="text-white">S3</b> κλείνει τη λωρίδα <span class="mono">436872467#0_0</span> με <span class="mono">setDisallowed</span> — σαν να μπήκαν κώνοι.',
-      acts: [['S3 · Έργα', run({ scenario: 'S3', speed: 40, ff: 985, focus: '436872467#0', zoom: 3.4, after: 6 })], ['S2 · Ατύχημα', run({ scenario: 'S2', speed: 40, ff: 985, focus: '436872460', zoom: 3.4, after: 6 })]] },
-    { t: 'Ασθενοφόρο: tracker', r: [159, 172], h: [160, 161, 167, 168],
-      d: 'Το Python παρακολουθεί πότε το <span class="mono">AMBULANCE_01</span> μπαίνει και φτάνει στον προορισμό. Ορίστηκε για step 1900· στο SUMO μπήκε στο 1913 γιατί χρειάστηκε ασφαλές κενό.',
-      acts: [['Πήγαινε στο ασθενοφόρο', run({ scenario: 'S3', gw: false, gps: false, speed: 40, ff: 1888, follow: true, after: 5 })]] },
-    { t: 'Dynamic Green Wave', r: [188, 231], h: [190, 201, 209, 211, 216, 220, 226, 228],
+    { t: 'Χρονοδιάγραμμα & 6 σενάρια', a: ['WARMUP_END = 3600', '"S0B_WORKS":', 1], hs: ['WARMUP_END =', 'SCEN_END =', 'WARMUP_SCALE =', '"S0A":', '"S0B":', '"S0B_CRASH":'],
+      d: 'Κάθε run: <b class="text-white">1 ώρα warm-up</b> με κανονική κίνηση (×0.70) για να γεμίσει το δίκτυο, μετά <b class="text-white">1 ώρα σενάριο</b> (μετριέται) και 30′–1 ώρα για να αδειάσει. S0A = κανονική κίνηση, S0B = αιχμή (+30% → ×0.91), το καθένα μόνο του, με ατύχημα ή με έργα.',
+      acts: [['S0A · Κανονική', run({ scenario: 'S0A', speed: 15 })], ['S0B · Αιχμή', run({ scenario: 'S0B', speed: 15 })]] },
+    { t: 'Ζήτηση στα μέτρα του δρόμου', a: ['# DEMAND at 100 %', '"city_bus":', 1], hs: ['~870 veh/h', '"main_stubborn":', '"trucks_main":', 'S0A (x0.70)', 'S0B (x0.91)'],
+      d: 'Η δοκιμή έδειξε ότι ο κεντρικός άξονας περνά <b class="text-white">~870 οχ./ώρα</b> (~650 με τα έργα). Η ζήτηση ορίστηκε πάνω σε αυτό: S0A ≈ 700/ώρα (ρέει), S0B ≈ 910/ώρα (ουρές αιχμής). Τα <b class="text-amber-500">καφέ</b> οχήματα είναι τα 80 φορτηγά/ώρα.',
+      acts: [['Δες τα φορτηγά', run({ scenario: 'S0A', speed: 30, focus: '66113514#0', zoom: 2.2 })]] },
+    { t: 'Warm-up + αφίξεις Poisson', a: ['def write_demand', 'for _, f in sorted(flows'], hs: ['("wu", 0, WARMUP_END, WARMUP_SCALE)', 'exp(', 'DEMAND_VPH[fl.get("id")]'],
+      d: 'Κάθε ροή γράφεται δύο φορές: warm-up (0–3600 s, ×0.70) και σενάριο (3600–7200 s, ×0.70 ή ×0.91). Τα οχήματα φτάνουν τυχαία (<span class="mono">period="exp(λ)"</span>, διαδικασία Poisson) — όπως στην πραγματικότητα, όχι ανά σταθερά δευτερόλεπτα.',
+      acts: [['Δες και το warm-up (120×)', run({ scenario: 'S0A', speed: 120, ff: 0 })]] },
+    { t: 'Διαταραχές: έργα & τυχαίο ατύχημα', a: ['# ---------------- roadworks', 'crash["start"] = t'], hs: ['setDisallowed(WORKS_LANE', '_try_crash(con, crash, t)', 'rng.choice'],
+      d: 'Στο step 3600 τα <b class="text-white">έργα</b> κλείνουν τη λωρίδα <span class="mono">436872467#0_0</span>. Το <b class="text-white">ατύχημα</b> είναι Monte Carlo: τυχαίο τμήμα του άξονα, τυχαία ώρα (5–20′ μετά την έναρξη) και διάρκεια (15–40′). Ένα αυτοκίνητο σταματά με <span class="mono">setStop</span> και μετά «καθαρίζει».',
+      acts: [['Αιχμή + έργα', run({ scenario: 'S0B_WORKS', speed: 40, ff: 3590, focus: '436872467#0', zoom: 3.4, after: 6 })], ['Αιχμή + ατύχημα', run({ scenario: 'S0B_CRASH', speed: 40, ff: 'crash', zoom: 3.4, after: 6 })]] },
+    { t: 'Ασθενοφόρο που δεν χάνεται', a: ['# ---------------- ambulance: added by TraCI', 'active_tls = _green_wave'], hs: ['_amb_add(con, amb, main_edges, t)', 'AMB_ENTRY_RETRY', 'con.vehicle.remove'],
+      d: 'Παλιό bug: το <span class="mono">--scale</span> έσβηνε τυχαία το ασθενοφόρο από το αρχείο διαδρομών. Τώρα μπαίνει μέσω TraCI στο <b class="text-white">step 4500</b>, και αν η είσοδος είναι μπλοκαρισμένη για 15 s, μπαίνει ένα τμήμα πιο κάτω στον άξονα.',
+      acts: [['Πήγαινε στο ασθενοφόρο', run({ scenario: 'S0A', gw: false, gps: false, speed: 40, ff: 'amb', follow: true, after: 5 })]] },
+    { t: 'Dynamic Green Wave', a: ['def _green_wave', 'def _read_statistics', -2], hs: ['getNextTLS', 'dist >= 400.0', 'setRedYellowGreenState', 'setProgram'],
       d: 'Στα 400 m από το επόμενο φανάρι: διάβασε την κατάσταση, άλλαξε <b class="text-white">μόνο</b> τη λωρίδα του ασθενοφόρου σε <span class="mono text-em">G</span> και στείλε την πίσω με <span class="mono">setRedYellowGreenState</span>. Όταν περάσει, <span class="mono">setProgram(…, "0")</span> επαναφέρει το πρόγραμμα.',
-      acts: [['Green Wave ON', run({ scenario: 'S3', gw: true, gps: true, speed: 40, ff: 1888, follow: true, after: 5 })], ['Green Wave OFF', run({ scenario: 'S3', gw: false, gps: false, speed: 40, ff: 1888, follow: true, after: 5 })]] },
-    { t: 'Στατιστικά κίνησης', r: [233, 251], h: [236, 242, 249],
-      d: 'Ανά 100 steps μετρά πόσα οχήματα περιμένουν και τη συνολική καθυστέρηση (<span class="mono">getWaitingTime</span>). Αυτά τα νούμερα τροφοδοτούν τα live metrics, το διάγραμμα και — στο WP4 — το Grafana.',
-      acts: [['Δες τα metrics', run({ scenario: 'S1', speed: 40, tab: 'det' })]] },
-  ];
+      acts: [['Green Wave ON', run({ scenario: 'S0B_WORKS', gw: true, gps: true, speed: 40, ff: 'amb', follow: true, after: 5 })], ['Green Wave OFF', run({ scenario: 'S0B_WORKS', gw: false, gps: false, speed: 40, ff: 'amb', follow: true, after: 5 })]] },
+    { t: 'Μέτρηση: συνολική καθυστέρηση', a: ['def analyse_tripinfo', 'fuel_kg=a["fuel_mg"]', 1], hs: ['float(el.get("departDelay", 0))', 'WARMUP_END <= dep < SCEN_END', 'mean_total_delay_s=', 'CO2_kg='],
+      d: 'Από το <span class="mono">tripinfo.xml</span> του SUMO: για κάθε όχημα που <i>ήθελε</i> να ξεκινήσει στην ώρα του σεναρίου, <b class="text-white">συνολική καθυστέρηση = αναμονή εισόδου (departDelay) + χαμένος χρόνος (timeLoss)</b>, ανά τύπο οχήματος, μαζί με CO₂ και καύσιμο. Αυτό γίνεται αργότερα κόστος.',
+      acts: [['Δες τα αποτελέσματα ↓', toLab()]] },
+    { t: 'Monte Carlo: 30 runs & 95% διάστημα', a: ['def summarise', '    return out'], hs: ['1.96 * sd', 'mean=round(m, 3)'],
+      d: 'Κάθε σενάριο τρέχει <b class="text-white">30 φορές</b> με διαφορετικό seed. Για κάθε μέγεθος υπολογίζεται μέσος όρος, τυπική απόκλιση και <b class="text-white">95% διάστημα εμπιστοσύνης</b> (μέσος ± 1.96·sd/√n) — αυτά είναι τα νούμερα του πίνακα στην ενότητα 05.',
+      acts: [['Δες τα αποτελέσματα ↓', toLab()]] },
+  ].map((s) => { const r = rangeOf(s.a[0], s.a[1], s.a[2]); return Object.assign(s, { r, h: hlOf(r, s.hs) }); });
   let stepSel = 0;
   function renderSteps() {
     $('#steps').innerHTML = STEPS.map((s, i) => '<button class="step-btn' + (i === stepSel ? ' on' : '') + '" data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span><span class="block text-[14.5px] font-semibold text-white">' + s.t + '</span><span class="block text-[11.5px] mono text-slate-500 mt-0.5">γραμμές ' + s.r[0] + '–' + s.r[1] + '</span></span></button>').join('');
     $$('#steps .step-btn').forEach((b) => b.addEventListener('click', () => { stepSel = +b.dataset.i; renderSteps(); renderCode(); }));
   }
   function renderCode() {
-    const s = STEPS[stepSel], lines = D.code.slice(s.r[0] - 1, s.r[1]);
+    const s = STEPS[stepSel], lines = CODE.slice(s.r[0] - 1, s.r[1]);
     $('#code-title').textContent = s.t; $('#code-desc').innerHTML = s.d; $('#code-lines').textContent = 'L' + s.r[0] + '–' + s.r[1] + ' / ' + D.code.length;
     const body = $('#code-body'); body.style.counterReset = 'ln ' + (s.r[0] - 1);
     body.innerHTML = lines.map((l, i) => '<span class="ln' + (s.h.indexOf(s.r[0] + i) >= 0 ? ' hl' : '') + '">' + (hl(l) || ' ') + '</span>').join('');
@@ -157,20 +169,22 @@
 
   // ------------------------------------------------------------------ 03 scenarios
   const SC = [
-    { id: 'S0', t: 'Baseline off-peak', c: 'cy', scale: '0.7', tp: 'off', ev: 'Καμία διαταραχή. Η κίνηση ρέει ομαλά· χρησιμεύει ως σημείο αναφοράς.', col: '#22d3ee' },
-    { id: 'S1', t: 'Αυξημένη κίνηση', c: 'am', scale: '0.9', tp: 'off', ev: 'Περισσότερα οχήματα στον ίδιο δρόμο. Οι ουρές στα φανάρια μεγαλώνουν και ξεχειλίζουν.', col: '#fbbf24' },
-    { id: 'S2', t: 'Ατύχημα', c: 'ro', scale: '0.8', tp: 'off', ev: 'Step 1000: το πρώτο όχημα στην edge 436872460 σταματά με αλάρμ στη δεξιά λωρίδα.', col: '#fb7185' },
-    { id: 'S3', t: 'Έργα (1 λωρίδα)', c: 'am', scale: '0.8', tp: '150 s', ev: 'Step 1000: η λωρίδα 436872467#0_0 κλείνει. Η δεξιά λωρίδα γίνεται bottleneck.', col: '#fb923c' },
+    { id: 'S0A', t: 'Κανονική κίνηση', scale: '×0.70', tp: '300 s', ev: '≈700 οχ./ώρα στον άξονα (~80% της χωρητικότητας). Η κίνηση ρέει — το σημείο αναφοράς.', col: '#22d3ee' },
+    { id: 'S0A_CRASH', t: 'Κανονική + ατύχημα', scale: '×0.70', tp: '300 s', ev: 'Τυχαίο τμήμα του άξονα, τυχαία ώρα (3900–4800 s) και διάρκεια (15–40 λεπτά).', col: '#fb7185' },
+    { id: 'S0A_WORKS', t: 'Κανονική + έργα', scale: '×0.70', tp: '300 s', ev: 'Step 3600: κλείνει η λωρίδα 436872467#0_0. Η χωρητικότητα πέφτει σε ~650 οχ./ώρα.', col: '#fb923c' },
+    { id: 'S0B', t: 'Αιχμή (+30%)', scale: '×0.91', tp: '300 s', ev: '≈910 οχ./ώρα — λίγο πάνω από τη χωρητικότητα: ουρές ώρας αιχμής.', col: '#a78bfa' },
+    { id: 'S0B_CRASH', t: 'Αιχμή + ατύχημα', scale: '×0.91', tp: '300 s', ev: 'Το ίδιο τυχαίο ατύχημα με το S0A (ίδιο seed) αλλά με +30% κίνηση.', col: '#f43f5e' },
+    { id: 'S0B_WORKS', t: 'Αιχμή + έργα', scale: '×0.91', tp: '300 s', ev: '910 οχ./ώρα σε δρόμο που περνά ~650: το χειρότερο σενάριο.', col: '#f59e0b' },
   ];
   function renderScenarios() {
-    $('#sc-cards').innerHTML = SC.map((s, i) => '<div class="card p-6 reveal d' + i + '"><div class="flex items-center justify-between"><span class="mono text-3xl font-bold" style="color:' + s.col + '">' + s.id + '</span><span class="dot" style="background:' + s.col + ';box-shadow:0 0 12px ' + s.col + '"></span></div><h3 class="mt-4 text-lg font-semibold text-white">' + s.t + '</h3><p class="mt-2 text-sm text-slate-400 leading-relaxed min-h-[84px]">' + s.ev + '</p><div class="mt-4 grid grid-cols-2 gap-2"><div class="tile !p-2"><div class="k">--scale</div><div class="v !text-[17px]">' + s.scale + '</div></div><div class="tile !p-2"><div class="k">teleport</div><div class="v !text-[17px]">' + s.tp + '</div></div></div><button class="btn btn-ghost w-full mt-4 !py-2.5 sc-run" data-sc="' + s.id + '">▶ Δες το live</button></div>').join('');
-    $$('.sc-run').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.sc; scrollHero(); setTimeout(() => window.Hero.run('x', { scenario: id, speed: 40, ff: id === 'S2' || id === 'S3' ? 985 : 0, focus: id === 'S3' ? '436872467#0' : id === 'S2' ? '436872460' : null, zoom: 3.2, after: 8 }), 450); }));
+    $('#sc-cards').innerHTML = SC.map((s, i) => '<div class="card p-6 reveal d' + (i % 3) + '"><div class="flex items-center justify-between"><span class="mono text-2xl font-bold" style="color:' + s.col + '">' + s.id.replace('_', ' + ') + '</span><span class="dot" style="background:' + s.col + ';box-shadow:0 0 12px ' + s.col + '"></span></div><h3 class="mt-4 text-lg font-semibold text-white">' + s.t + '</h3><p class="mt-2 text-sm text-slate-400 leading-relaxed min-h-[84px]">' + s.ev + '</p><div class="mt-4 grid grid-cols-2 gap-2"><div class="tile !p-2"><div class="k">κίνηση</div><div class="v !text-[17px]">' + s.scale + '</div></div><div class="tile !p-2"><div class="k">teleport</div><div class="v !text-[17px]">' + s.tp + '</div></div></div><button class="btn btn-ghost w-full mt-4 !py-2.5 sc-run" data-sc="' + s.id + '">▶ Δες το live</button></div>').join('');
+    $$('.sc-run').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.sc; scrollHero(); setTimeout(() => window.Hero.run('x', /CRASH/.test(id) ? { scenario: id, speed: 40, ff: 'crash', zoom: 3.2, after: 8 } : /WORKS/.test(id) ? { scenario: id, speed: 40, ff: 3590, focus: '436872467#0', zoom: 3.2, after: 8 } : { scenario: id, speed: 15 }), 450); }));
     const vt = [
-      ['#facc15', 'normal_car', 'Κανονικά αυτοκίνητα', '«Πεισματάρηδες» — κρατούν την αρχική διαδρομή (1700/h).'],
-      ['#38bdf8', 'smart_car', 'Έξυπνα (GPS)', 'device.rerouting κάθε 30 s — αποφεύγουν τη συμφόρηση (900/h).'],
-      ['#ef4444', 'ambulance_type', 'Ασθενοφόρο', 'vClass="emergency", reroute κάθε 100 s, depart 1900.'],
+      ['#facc15', 'normal_car', 'Κανονικά αυτοκίνητα', '«Πεισματάρηδες» — κρατούν την αρχική διαδρομή (600/h στο 100%).'],
+      ['#38bdf8', 'smart_car', 'Έξυπνα (GPS)', 'device.rerouting κάθε 30 s — αποφεύγουν τη συμφόρηση (320/h στο 100%).'],
+      ['#ef4444', 'ambulance_type', 'Ασθενοφόρο', 'vClass="emergency", μπαίνει μέσω TraCI στο step 4500, reroute κάθε 100 s.'],
       ['#22c55e', 'bus_type', 'Λεωφορείο', '12 m · 10/h από το step 1200 · στάση bs_0 (15 s).'],
-      ['#a16207', 'freight_truck', 'Φορτηγό', '12 m · accel 0.8 · max 15 m/s · 1 ανά 45 s.'],
+      ['#a16207', 'freight_truck', 'Φορτηγό', '12 m · accel 0.8 · max 15 m/s · 80/h στο 100% (ροή Poisson).'],
     ];
     $('#vtypes').innerHTML = vt.map((v) => '<div class="flex items-start gap-3.5"><span class="mt-1 w-9 h-5 rounded-md flex-none" style="background:' + v[0] + ';box-shadow:0 0 16px ' + v[0] + '55"></span><div><div class="text-[14.5px] text-white font-semibold">' + v[2] + ' <span class="mono text-[11px] text-slate-500 ml-1">' + v[1] + '</span></div><div class="text-[13px] text-slate-400 leading-snug">' + v[3] + '</div></div></div>').join('');
     $('#temps').innerHTML = TS.TEMPERAMENTS.map((t) => '<div><div class="flex justify-between items-center text-[13px] mb-1.5"><span class="text-white font-medium"><i class="dot mr-2" style="background:' + t.col + '"></i>' + t.name + '</span><span class="mono text-slate-500 text-[11px]">sf ' + t.sf.toFixed(2) + ' · a ' + t.a.toFixed(1) + ' · b ' + t.b.toFixed(1) + ' · τ ' + t.tau.toFixed(2) + '</span></div><div class="grid grid-cols-3 gap-2"><div class="bar"><i style="width:' + ((t.sf - .8) / .5 * 100) + '%;background:' + t.col + '"></i></div><div class="bar"><i style="width:' + (t.a / 4 * 100) + '%;background:' + t.col + '"></i></div><div class="bar"><i style="width:' + ((1.7 - t.tau) / 1.1 * 100) + '%;background:' + t.col + '"></i></div></div></div>').join('') + '<div class="grid grid-cols-3 gap-2 text-[10.5px] mono text-slate-500 mt-0.5"><span>ταχύτητα</span><span>επιτάχυνση</span><span>επιθετικότητα</span></div>';
@@ -194,7 +208,7 @@
   const WPS = [
     { n: 'WP1', t: 'Πρωτόκολλο & δεδομένα', st: 'prog', stt: 'Σε εξέλιξη', items: ['Πηγή πραγματικών δεδομένων: dopravniinfo.gov.cz (ανανέωση κάθε 2 λεπτά)', 'Επιλογή διασταύρωσης για αρχικές μεταβλητές'] },
     { n: 'WP2', t: 'Mathematical Programming · Monte Carlo', st: 'prog', stt: 'Σε εξέλιξη', items: ['MC-disruptions: τυχαία θέση ατυχήματος, διάρκεια, scale (100 runs)', 'MC-temperament: 5 ομάδες οδηγών με διαφορετικά seeds', 'Cascade impact των διαταραχών σε πραγματικό χρόνο'] },
-    { n: 'WP3', t: 'SUMO Baseline', st: 'done', stt: 'Υλοποιημένο στο repo', items: ['Δίκτυο Ηλιούπολης (OSM → netedit), ροές, τύποι οχημάτων', 'Σενάρια S0–S3 μέσω TraCI · φορτηγά, λεωφορείο, ασθενοφόρο', 'Dynamic Green Wave + GPS rerouting · A/B test'] },
+    { n: 'WP3', t: 'SUMO Baseline', st: 'done', stt: 'Υλοποιημένο στο repo', items: ['Δίκτυο Ηλιούπολης (OSM → netedit), ροές, τύποι οχημάτων', 'Σενάρια S0A/S0B × {—, ατύχημα, έργα} μέσω TraCI · φορτηγά, λεωφορείο, ασθενοφόρο', 'Dynamic Green Wave + GPS rerouting · A/B test'] },
     { n: 'WP4', t: 'InfluxDB & Grafana', st: 'plan', stt: 'Σχεδιασμένο', items: ['Python → InfluxDB → Grafana: CO₂ και άλλα μεγέθη', 'Multi-sensor fusion: Sensor A arrivals vs Sensor B departures', 'Prototype: tab «Detectors» στο hero'] },
     { n: 'WP5', t: 'Socioeconomic & GIS', st: 'plan', stt: 'Σχεδιασμένο', items: ['Ετήσιο κόστος διαταραχών από τα Monte Carlo runs', 'QGIS: επίδραση σε γειτονικούς δρόμους, νοσοκομεία, πανεπιστήμια'] },
     { n: 'WP6', t: 'Mitigation · έλεγχος φαναριών', st: 'plan', stt: 'Σχεδιασμένο', items: ['Max-Pressure · SCOOT/SCATS · max green 60 s', 'Phase Abort: αν B < 15% του A κατά το πράσινο → αποκλεισμός', 'Resilience matrix: Baseline vs Disrupted vs Mitigated (ίδια seeds)'] },
@@ -205,11 +219,13 @@
 
   // ------------------------------------------------------------------ 08 files
   const FILES = [
-    ['code', 11265, 'Python/TraCI controller: σενάρια S0–S3, φορτηγά, ασθενοφόρο, Green Wave, στατιστικά.', 'cy'],
+    ['monte_carlo.py', 26116, 'Monte Carlo runner: 6 σενάρια × 30 runs, warm-up, τυχαίο ατύχημα, ασθενοφόρο, Green Wave, πίνακες αποτελεσμάτων.', 'cy'],
+    ['results/', 786000, 'Αποτελέσματα SUMO: mc_summary.csv (πίνακας σύγκρισης), mc_runs.csv (ανά run), mc_results.json.', 'cy'],
+    ['run_ilioupoli.py · code', 11265, 'Αρχικό script ενός run με GUI (σενάρια S0–S3).', 'slate'],
     ['README.md', 19146, 'Το «τετράδιο» του project: WP1–WP6, παρατηρήσεις, A/B, συμπεράσματα.', 'slate'],
     ['osm.net.xml', 2137544, 'Το δίκτυο SUMO που φορτώνει το sumocfg (' + M.edges + ' edges · ' + M.tls + ' φανάρια).', 'em'],
     ['ilioupoli.net.xml', 2155329, 'Προηγούμενη έκδοση του δικτύου (street names, netedit).', 'em'],
-    ['osm.rou.xml', 3637, 'vTypes + flows + AMBULANCE_01 (ζήτηση).', 'am'],
+    ['osm.rou.xml', 945000, 'vTypes + flows (ζήτηση). Το monte_carlo.py διαβάζει from/to και vTypes, τα νούμερα από DEMAND_VPH.', 'am'],
     ['ilioupoli.sumocfg.cfg', 194, 'Master config: net + routes + additional.', 'am'],
     ['s.add.xml', 399, 'Στάση λεωφορείου bs_0 (additional).', 'am'],
     ['map1.add.xml', 649, 'Παλαιότερο σύνολο 4 στάσεων λεωφορείου.', 'am'],

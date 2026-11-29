@@ -306,3 +306,14 @@ Almost no buses: they use the same blocked entrance, so only 0–2 got in.
 `DEMAND_VPH` in `monte_carlo.py` now sets the main road to 1000 veh/h at 100 % (S0A ≈ 700, S0B ≈ 910) and the trucks
 to 80 veh/h. Vehicles are counted by their *scheduled* departure and the results report **total delay =
 waiting to enter (departDelay) + time lost inside the network (timeLoss)** – this is the number to use for costs.
+
+## Website (Nov 2026)
+
+- **Live simulation (hero):** every visit runs 1 h warm-up with S0A traffic (fast-forwarded, progress bar), then the chosen
+  scenario live: traffic **S0A / S0B** × disruption **none / crash / works**, same demand, timings and random crash as
+  `monte_carlo.py`. "▶ Από το step 0" shows the warm-up too. The browser engine is a simplified re-implementation; its
+  delays are close to SUMO's but indicative.
+- **Section 05 · Monte Carlo στο SUMO:** the real results of `python monte_carlo.py` (6 × 30 runs) from `results/`.
+  To publish a new batch: copy `output/mc/mc_results.json`, `mc_summary.csv`, `mc_runs.csv` into `results/` and run
+  `python tools/build_results.py` (writes `assets/mc_results.js`).
+- **Code walkthrough** now shows `monte_carlo.py` (`python tools/build_data.py` refreshes it).
