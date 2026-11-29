@@ -125,6 +125,7 @@
   function newSim(opts) {
     opts = opts || {};
     con.innerHTML = ''; pulses = []; lastForced = 0; S.selected = null; hideInfo();
+    const re = el('run-end'); if (re) re.classList.add('hidden');
     sim = new Sim(D, { scenario: S.scenario, seed: S.seed, greenWave: S.gw, dynGps: S.gps, rain: S.rain, ambient: S.ambient ? 1200 : 0, onLog: pushLog });
     acc = 0; prime();
     $('#amb-final').classList.add('hidden');
@@ -153,10 +154,40 @@
       acc -= DT;
       if (acc < DT) snap(0);
       sim.tick(); ran = true;
+      if (runOver()) { acc = 0; endRun(); break; }
     }
     if (ran) snap(1);
     if (acc > DT * 8) acc = acc % DT;
   }
+
+  // ---------------------------------------------------------------- end of run
+  // Like monte_carlo.py: after the scenario hour (7200 s) no new traffic; the run ends when every vehicle of
+  // the scenario has left the network (the decorative 'ambient' neighbourhood traffic does not count),
+  // at the latest at 10800 s.
+  const END_MAX = 10800;
+  function runOver() {
+    if (sim.t < TS.SCEN_END || sim._ended) return false;
+    if (sim.t >= END_MAX) return true;
+    if (sim.pending.some((p) => p.flow.type !== 'ambient')) return false;
+    return !sim.vehicles.some((v) => !v.ghost && v.type !== 'ambient');
+  }
+  function endRun() {
+    sim._ended = true; setPlaying(false);
+    const sc = sim.scenario, md = sim.stats.delayN ? sim.stats.delaySum / sim.stats.delayN : null;
+    const R = window.MC_RESULTS, su = R && R.summary[sc.id], sd = su && su.all_mean_total_delay_s, sa = su && su.amb_response_time_s;
+    el('re-title').textContent = sc.id + ' · ' + sc.name + ' · seed ' + sim.seed;
+    const cell = (k, v, sub) => '<div class="rounded-lg bg-slate-950/60 border hair px-3 py-2"><div class="text-slate-500 text-[11px]">' + k + '</div><div class="mono text-white">' + v + '</div>' + (sub ? '<div class="mono text-[11px] text-slate-500">' + sub + '</div>' : '') + '</div>';
+    el('re-grid').innerHTML =
+      cell('Μέση καθυστέρηση / όχημα', md == null ? '—' : Math.round(md) + ' s', sd ? 'SUMO (30 runs): ' + Math.round(sd.mean) + ' s · 95% ' + Math.round(sd.ci95_low) + '–' + Math.round(sd.ci95_high) : '') +
+      cell('Ασθενοφόρο', sim.amb.total ? Math.round(sim.amb.total) + ' s' : 'δεν έφτασε', sa ? 'SUMO: ' + Math.round(sa.mean) + ' s' : '') +
+      cell('Οχήματα που μετρήθηκαν', sim.stats.delayN, 'ξεκίνησαν 3600–7200 s') +
+      cell('Teleports', sim.stats.teleports, 'κολλημένα > 300 s') +
+      (sim.crash ? cell('Ατύχημα', sim.net.E[sim.crash.edge].id, 'step ' + Math.round(sim.crash.start) + ' · ' + Math.round(sim.crash.dur / 60) + ' λεπτά') : '');
+    el('re-note').textContent = 'Το run τελείωσε στο step ' + Math.floor(sim.t) + ': το σενάριο σταμάτησε στο 7200 και όλα τα οχήματά του βγήκαν από το δίκτυο. Τα νούμερα του browser είναι ενδεικτικά· τα επίσημα είναι του SUMO (ενότητα 05).';
+    el('run-end').classList.remove('hidden');
+    sim.emit('[END] Τέλος run στο step ' + Math.floor(sim.t) + (md == null ? '' : ' · μέση καθυστέρηση ' + Math.round(md) + ' s/όχημα'), 'warn');
+  }
+
   function fastForward() {
     const t0 = performance.now();
     while (sim.t < S.ff.target && performance.now() - t0 < 45) sim.tick();
@@ -488,6 +519,8 @@
   $$('#scs [data-ev]').forEach((c) => c.addEventListener('click', () => { stopTour(); S.ev = c.dataset.ev; setScenario(scId()); }));
   const bw = el('btn-warm'); if (bw) bw.addEventListener('click', () => { stopTour(); fadeTitle(1); newSim({ warm: 0 }); setPlaying(true); setSpeed(120); });
   el('btn-play').addEventListener('click', () => setPlaying(!S.playing));
+  el('re-close').addEventListener('click', () => el('run-end').classList.add('hidden'));
+  el('re-new').addEventListener('click', () => { el('run-end').classList.add('hidden'); S.seed = 1 + ((Math.random() * 1e6) | 0); newSim({ done: () => setPlaying(true) }); });
   el('btn-reset').addEventListener('click', (e) => { stopTour(); fadeTitle(1); if (e.shiftKey) S.seed = (Math.random() * 1e6) | 0; newSim(); });
   el('t-gw').addEventListener('click', () => { setSwitch('t-gw', 'gw', !S.gw); sim.greenWave = S.gw; if (!S.gw && sim.activeTls !== null) { sim.tlsOverride.delete(sim.activeTls); sim.activeTls = null; } });
   el('t-gps').addEventListener('click', () => { setSwitch('t-gps', 'gps', !S.gps); sim.dynGps = S.gps; if (sim.ambulance) sim.ambulance.smart = S.gps; });
