@@ -1,6 +1,7 @@
 /* =====================================================================
  *  results.js  --  section 05: real SUMO Monte Carlo results (assets/mc_results.js)
- *  6 scenarios x 30 runs from monte_carlo.py. Nothing here is simulated in the browser.
+ *  6-8 scenarios x 30 runs from monte_carlo.py (M1 / M2 appear when the batch contains them).
+ *  Nothing here is simulated in the browser.
  * ===================================================================== */
 (function () {
   'use strict';
@@ -8,7 +9,7 @@
   const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [].slice.call((r || document).querySelectorAll(s));
   if (!R || !$('#mc-chart')) return;
 
-  const ORDER = ['S0A', 'S0A_CRASH', 'S0A_WORKS', 'S0B', 'S0B_CRASH', 'S0B_WORKS'];
+  const ORDER = ['S0A', 'S0A_CRASH', 'S0A_WORKS', 'S0B', 'S0B_CRASH', 'S0B_WORKS', 'S0B_WORKS_M1', 'S0B_WORKS_M2'].filter((sc) => R.summary[sc]);
   const SC = {
     S0A:       { t: 'S0A', sub: 'Κανονική κίνηση', col: '#22d3ee', base: 'S0A' },
     S0A_CRASH: { t: 'S0A + ατύχημα', sub: 'Κανονική κίνηση', col: '#fda4af', base: 'S0A' },
@@ -16,6 +17,8 @@
     S0B:       { t: 'S0B', sub: 'Αιχμή (+30%)', col: '#a78bfa', base: 'S0B' },
     S0B_CRASH: { t: 'S0B + ατύχημα', sub: 'Αιχμή (+30%)', col: '#ef4444', base: 'S0B' },
     S0B_WORKS: { t: 'S0B + έργα', sub: 'Αιχμή (+30%)', col: '#f59e0b', base: 'S0B' },
+    S0B_WORKS_M1: { t: 'S0B + έργα + M1', sub: 'Μέτρο M1: φανάρι', col: '#34d399', base: 'S0B', short: 'έργα + M1' },
+    S0B_WORKS_M2: { t: 'S0B + έργα + M2', sub: 'Μέτρο M2: παράκαμψη', col: '#60a5fa', base: 'S0B', short: 'έργα + M2' },
   };
   const SHOWN = ['all_mean_total_delay_s', 'all_total_delay_h', 'amb_response_time_s', 'car_mean_total_delay_s', 'bus_mean_total_delay_s', 'truck_mean_total_delay_s', 'all_CO2_kg', 'teleports'];
   let metric = 'all_mean_total_delay_s';
@@ -79,7 +82,7 @@
         g.fillStyle = s.col + 'cc'; g.beginPath(); g.arc(x, y, 3.1, 0, 6.2832); g.fill(); pts.push({ x, y, r, sc });
       });
       if (st) { const y = yOf(st.mean), bw = Math.min(64, cw * .7); g.strokeStyle = '#f8fafc'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x0 - bw / 2, y); g.lineTo(x0 + bw / 2, y); g.stroke(); g.lineWidth = 1; }
-      g.textAlign = 'center'; g.fillStyle = s.col; g.font = '600 11.5px "JetBrains Mono", monospace'; g.fillText(sc.replace('_', ' + ').replace('CRASH', 'ατύχ.').replace('WORKS', 'έργα'), x0, B + 15);
+      g.textAlign = 'center'; g.fillStyle = s.col; g.font = '600 11.5px "JetBrains Mono", monospace'; g.fillText(s.short || sc.replace(/_/g, ' + ').replace('CRASH', 'ατύχ.').replace('WORKS', 'έργα'), x0, B + 15);
       g.fillStyle = '#64748b'; g.font = '11px "JetBrains Mono", monospace'; g.fillText(st ? fmt(st.mean, metric) : '—', x0, B + 31);
     });
   }
@@ -108,7 +111,8 @@
         (d == null ? '' : '<span class="block mono text-[11px] ' + (d > 0 ? 'text-rose-300' : 'text-emerald-300') + '">' + (d > 0 ? '+' : '') + Math.round(d) + '% vs ' + s.base + '</span>') + '</span></div>';
     }).join('');
     const a = sum('S0A', 'all_mean_total_delay_s').mean, b = sum('S0B', 'all_mean_total_delay_s').mean, bw = sum('S0B_WORKS', 'all_mean_total_delay_s').mean, bc = sum('S0B_CRASH', 'all_mean_total_delay_s');
-    $('#mc-note').innerHTML = '<b class="text-slate-200">Τι βλέπουμε:</b> με +30% κίνηση η μέση καθυστέρηση ανεβαίνει από <b class="text-white">' + Math.round(a) + ' s</b> σε <b class="text-white">' + Math.round(b) + ' s</b>. Στην αιχμή τα έργα την ανεβάζουν στα <b class="text-amber-300">' + Math.round(bw) + ' s</b> (' + Math.round(pct(bw, b)) + '% πάνω). Το ατύχημα έχει το μεγαλύτερο εύρος (' + Math.round(bc.min) + '–' + Math.round(bc.max) + ' s): εξαρτάται από το <i>πού</i> και <i>πόσο</i> έγινε — γι’ αυτό χρειάζεται Monte Carlo.';
+    $('#mc-note').innerHTML = '<b class="text-slate-200">Τι βλέπουμε:</b> με +30% κίνηση η μέση καθυστέρηση ανεβαίνει από <b class="text-white">' + Math.round(a) + ' s</b> σε <b class="text-white">' + Math.round(b) + ' s</b>. Στην αιχμή τα έργα την ανεβάζουν στα <b class="text-amber-300">' + Math.round(bw) + ' s</b> (' + Math.round(pct(bw, b)) + '% πάνω). Το ατύχημα έχει το μεγαλύτερο εύρος (' + Math.round(bc.min) + '–' + Math.round(bc.max) + ' s): εξαρτάται από το <i>πού</i> και <i>πόσο</i> έγινε — γι’ αυτό χρειάζεται Monte Carlo.' +
+      ['S0B_WORKS_M1', 'S0B_WORKS_M2'].filter((m) => sum(m, 'all_mean_total_delay_s')).map((m) => ' Με το μέτρο <b class="text-emerald-300">' + m.slice(-2) + '</b> (' + (m.endsWith('M1') ? 'περισσότερο πράσινο στον κεντρικό δρόμο' : 'παράκαμψη για μέρος των οδηγών') + ') τα έργα δίνουν <b class="text-white">' + Math.round(sum(m, 'all_mean_total_delay_s').mean) + ' s</b>.').join('');
   }
 
   // ---------------------------------------------------------------- crash scatter: duration vs delay

@@ -318,14 +318,74 @@ waiting to enter (departDelay) + time lost inside the network (timeLoss)** – t
   `python tools/build_results.py` (writes `assets/mc_results.js`).
 - **Code walkthrough** now shows `monte_carlo.py` (`python tools/build_data.py` refreshes it).
 
-## Socio-economic KPIs (`kpis.py`) – Dec 2026
+## Socio-economic KPIs and the partners' framework (`kpis.py`) – Dec 2026
 
-`python kpis.py` reads the existing `output/mc/<SCENARIO>/tripinfo_<run>.xml` files (no new SUMO run) and writes
-`output/mc/kpi_runs.csv` (one row per run) and `output/mc/kpi_summary.csv` (mean, 95 % CI, and the difference from
-the baseline paired run by run). KPIs: delay (vehicle-hours, person-hours, per car / bus / truck), entry wait,
-vehicle-km, vehicle-hours, network speed, stops, main-corridor travel time (mean, p50, p95, buffer and planning time
-index), ambulance response, CO2, NOx, PMx, CO, HC and fuel. `python kpis.py --costs costs.json` adds EUR values once
-the unit costs in `costs_template.json` are filled in. Results of the 29 Nov batch: `results/kpi_summary.csv`.
+`python kpis.py` reads `output/mc/<SCENARIO>/tripinfo_<run>.xml` + `run_<run>.json` (no new SUMO run) and writes to
+`output/mc/`:
 
-Emission classes: until Dec 2026 no vType had an `emissionClass` and trucks were `vClass="passenger"`, so trucks
-emitted as petrol cars. `monte_carlo.py` now sets HBEFA 4 classes (`EMISSION_CLASS`); re-run to update emissions.
+| file | content |
+|---|---|
+| `kpi_runs.csv`, `kpi_summary.csv` | physical KPIs per run / per scenario (delay, person-hours, VKT, VHT, speed, stops, main-corridor travel-time reliability, queue, ambulance, CO2, NOx, PMx, CO, HC, fuel) and the paired difference from the baseline |
+| `framework_runs.csv` | **KPI 1–8 of the IFE BUT framework**, one row per pair "scenario run *i* vs reference run *i*", for the low / central / high unit values, with param hashes and the cost file's SHA-1 (traceability) |
+| `framework_summary.csv` | the same, mean and 95 % CI (Student t) per comparison; KPI 7 as ratio of means with a bootstrap CI |
+| `assessment_matrix.md` / `.csv` | the partners' **scenario assessment matrix** (S0 baseline · S1 · S2 · S2 + M1 · S2 + M2 …), ready to paste |
+
+Framework mapping (S0 = reference, S1–S3 = disruptions, M1–M2 = mitigations):
+
+| framework | our scenario | reference (same run number) |
+|---|---|---|
+| S0 | `S0A` (70 %), `S0B` (91 %) | – |
+| S1 crash | `S0A_CRASH`, `S0B_CRASH` | `S0A`, `S0B` |
+| S2 roadworks | `S0A_WORKS`, `S0B_WORKS` | `S0A`, `S0B` |
+| S3 demand +30 % | `S0B` | `S0A` (different vehicles → *unmatched*, delay-based, flagged) |
+| S2 + M1 signal retiming | `S0B_WORKS_M1` | `S0B`; disruption cost C_D from `S0B_WORKS` |
+| S2 + M2 diversion | `S0B_WORKS_M2` | `S0B`; disruption cost C_D from `S0B_WORKS` |
+
+Formulas (t_i = duration + departDelay of trip *i*; run *i* of a scenario and of its reference have the same vehicles,
+so trips are matched one to one by vehicle id):
+KPI 1 ΔD = Σ(t_i,s − t_i,0)/3600 [veh·h] (P = cars, F = trucks) · KPI 2 ΔT% = (T̄s − T̄0)/T̄0·100 ·
+KPI 3 queue on the main corridor incl. spill-back beyond the network edge, mean / P95 / max [veh, m] ·
+KPI 4 C_P = ΔD_P·O_P·VOT_P · KPI 5 C_F = ΔD_F·VOT_F · KPI 6 C_CO2 = (E_s − E_0)/1000·p_CO2 ·
+C_total = C_P + C_F + C_CO2 (nothing else, so nothing is counted twice; bus passengers as a separate line) ·
+KPI 7 R = (C_D − C_M)/C_D·100 (only if C_D > 0) · KPI 8 C_residual = C_M, avoided cost = C_D − C_M.
+
+**Greek unit values – `costs_greece.json`** (EUR, 2016 prices, low / central / high; sources and notes inside the file):
+
+| value | low | central | high | source |
+|---|---|---|---|---|
+| value of time, car occupant [EUR/person·h] | 4.10 | 6.74 | 9.00 | NTUA 2024 *The Impact of Ridesharing Services in Athens*, Table 5.4 (EU Handbook 2019 values for Greece: work 9, other 4.1) |
+| car occupancy [persons/car] | 1.2 | 1.2 | 1.3 | NTUA 2024 §4.1.2 (Athens 1.2, IBI & NAMA 2009); EEA urban trips ≈ 1.3 |
+| freight delay [EUR/truck·h] | 6.63 | 11.60 | 23.21 | HEATCO D5 Table 0.5, Greece road 2.55 EUR₂₀₀₂/t·h × HICP 1.30 × load 2 / 3.5 / 7 t (load = assumption) |
+| CO₂ shadow price [EUR/t] | 100 | 182 | 250 | EU Handbook 2019 central · EIB/EU shadow cost 2026 (CINEA CEF-T guide) · EIB 2030 |
+
+**First results** (`results/assessment_matrix.md`, from the 29 Nov batch – before the queue measurement and the truck
+emission classes; M1/M2 need the new batch): peak roadworks S2 (`S0B_WORKS` vs `S0B`) ΔD = 84.9 veh·h [74.3, 95.6],
+ΔT = +79 %, selected cost ≈ 732 EUR per hour of roadworks (range 442–1,076 EUR with the low / high unit values).
+
+## Mitigations M1 / M2, queue (KPI 3) and traceability (`monte_carlo.py`) – Dec 2026
+
+- **M1 – signal retiming** (`S0B_WORKS_M1`): when the roadworks start, the first traffic light on the main road after
+  the roadworks (found automatically from `getControlledLinks`) gets a new program "M1": `M1_GREEN_SHIFT` = 12 s more
+  green for the main road, taken from the side street (minimum 15 s), same 90 s cycle (39/6/39/6 → 51/6/27/6).
+  After the ambulance's green wave the light goes back to "M1", not to "0".
+- **M2 – diversion signs** (`S0B_WORKS_M2`): `M2_SHARE` = 30 % of the `main_stubborn` drivers whose route crosses the
+  roadworks take the fastest route that avoids them (`setAdaptedTraveltime` + `rerouteTraveltime`); trucks and buses
+  stay on the main road, GPS drivers reroute anyway. Who follows the signs is fixed by seed + vehicle id (reproducible).
+  Diverted cars are magenta in sumo-gui.
+- **KPI 3 queue**: every 10 s of the scenario hour, stopped vehicles (< 0.1 m/s) on the main corridor + main-road
+  vehicles still waiting to enter the network; in vehicles and metres (length + 2.5 m); network-wide every 30 s.
+- **Traceability**: every `run_<run>.json` stores the full parameter set, `param_hash`, `common_hash` (settings shared
+  by all scenarios), `MODEL_VERSION`, the SHA-1 of `monte_carlo.py`, of the network / route / config files, and the
+  SUMO version. A finished run is reused only if its `param_hash` equals the current one, so after a change of
+  settings `python monte_carlo.py` redoes exactly the runs that are out of date. `kpis.py` warns when a scenario and
+  its reference were made with different settings.
+- **Emission classes**: until Dec 2026 no vType had an `emissionClass` and trucks were `vClass="passenger"`, so trucks
+  emitted as petrol cars. `EMISSION_CLASS` now sets HBEFA 4 classes; the new batch is needed for correct truck / bus CO₂.
+
+```
+python monte_carlo.py                 # 8 scenarios x 30 runs (old runs are redone automatically)
+python kpis.py                        # KPIs, framework KPI 1-8, assessment matrix  -> output/mc/
+python monte_carlo.py --gui --single S0B_WORKS_M1 1    # watch M1 (or _M2) in sumo-gui
+```
+To publish: copy `output/mc/mc_results.json`, `mc_summary.csv`, `mc_runs.csv`, `framework_*.csv`,
+`assessment_matrix.*` into `results/` and run `python tools/build_results.py` (the website shows M1/M2 when present).

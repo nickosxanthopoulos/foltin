@@ -1,0 +1,69 @@
+{
+  "_readme": "Unit values used by kpis.py for the framework KPIs 4-6 (passenger delay, freight delay, CO2). Three cases for the sensitivity analysis: low / central / high. All money in EUR at 2016 prices (price base of the EU Handbook 2019 and of the EIB/EU shadow cost of carbon). Change a number here and run  python kpis.py  again: the name and SHA-1 of this file are written next to every result. Every value is documented under 'sources'.",
+  "price_year": 2016,
+  "currency": "EUR",
+  "include_bus_in_total": false,
+  "cases": {
+    "low": {
+      "vot_car_eur_per_person_h": 4.10,
+      "occupancy_car": 1.2,
+      "vot_freight_eur_per_veh_h": 6.63,
+      "co2_eur_per_t": 100,
+      "vot_bus_eur_per_person_h": 4.10,
+      "occupancy_bus": 20
+    },
+    "central": {
+      "vot_car_eur_per_person_h": 6.74,
+      "occupancy_car": 1.2,
+      "vot_freight_eur_per_veh_h": 11.60,
+      "co2_eur_per_t": 182,
+      "vot_bus_eur_per_person_h": 6.74,
+      "occupancy_bus": 20
+    },
+    "high": {
+      "vot_car_eur_per_person_h": 9.00,
+      "occupancy_car": 1.3,
+      "vot_freight_eur_per_veh_h": 23.21,
+      "co2_eur_per_t": 250,
+      "vot_bus_eur_per_person_h": 9.00,
+      "occupancy_bus": 20
+    }
+  },
+  "sources": {
+    "vot_car_eur_per_person_h": {
+      "values": "low 4.10 (non-work trips), central 6.74 (weighted average), high 9.00 (work trips) EUR per person-hour",
+      "source": "NTUA (Yannis, Vlahogianni, Papantoniou, Petraki), 'The Impact of Ridesharing Services in Athens', May 2024, section 5.2 and Table 5.4: value of time for private-car trips in Greece, work 9 EUR/h and other purposes 4.1 EUR/h (from Schroten et al. 2019, EU Handbook on the external costs of transport), weighted average 6.74 EUR/h with 58 % work / 42 % non-work trips (Eurostat 2021).",
+      "url": "https://nrso.ntua.gr/wp-content/uploads/NTUA-RidesharingServicesAthens-May24.pdf",
+      "price_year": "2016 (price base of the EU Handbook 2019; the NTUA report does not state a price year)",
+      "note": "0.58 x 9 + 0.42 x 4.1 = 6.94 EUR/h; the report prints 6.74 EUR/h. We use the printed value; both lie inside the low-high range."
+    },
+    "occupancy_car": {
+      "values": "low and central 1.2, high 1.3 persons per car",
+      "source": "Central: NTUA 2024 (same report), section 4.1.2, average private-car occupancy in Athens 1.2 (IBI & NAMA 2009). High: European Environment Agency, 'Indicator 22-23: Vehicle utilisation', about 1.3 passengers per car on urban trips.",
+      "url": "https://nrso.ntua.gr/wp-content/uploads/NTUA-RidesharingServicesAthens-May24.pdf ; https://www.eea.europa.eu/en/analysis/publications/envissueno12/page029.html",
+      "price_year": "-"
+    },
+    "vot_freight_eur_per_veh_h": {
+      "values": "low 6.63, central 11.60, high 23.21 EUR per truck-hour of delay",
+      "source": "HEATCO Deliverable 5 'Proposal for Harmonised Guidelines' (2006), Table 0.5: value of freight travel time savings, Greece, road: 2.55 EUR(2002) per tonne carried per hour, factor prices (EU-25: 2.98). Converted to 2016 prices with the Greek HICP (about x1.30, 2002 -> 2016) = 3.32 EUR(2016) per tonne-hour, then multiplied by the load of a 12-14 t rigid truck: low 2 t, central 3.5 t, high 7 t.",
+      "url": "https://elib.uni-stuttgart.de/server/api/core/bitstreams/99416160-e71b-4e00-a4ec-74b22c81da54/content ; HICP Greece: https://fred.stlouisfed.org/series/CP0000GRM086NEST",
+      "price_year": "2016 (converted from 2002)",
+      "included_costs": "Time value of the freight as valued by HEATCO (per tonne carried). Driver wages and vehicle operating costs are NOT added on top (HEATCO does not itemise them and warns against double counting), so C_F is a conservative estimate.",
+      "note": "The load per truck is an ASSUMPTION (no Greek source found); it is the main uncertainty of C_F. Trucks are a small share of the delay in this model."
+    },
+    "co2_eur_per_t": {
+      "values": "low 100, central 182, high 250 EUR per tonne CO2",
+      "source": "Central: EIB / European Commission shadow cost of carbon for the year 2026, linear between 165 EUR/t (2025) and 250 EUR/t (2030), 2016 prices, as required for CEF-T project appraisal (CINEA Guide on economic appraisal for CEF-T transport projects, v1.0, 15 July 2022, and the EIB economic appraisal guide). High: the 2030 value, 250 EUR/t. Low: the central climate-cost value of the EU Handbook on the external costs of transport 2019, 100 EUR/t (2016 prices). Cross-check: NTUA 2024 Table 5.10 uses 114 EUR/t (DG CLIMA 2021).",
+      "url": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/cef/guidance/cinea-guidance-on-economic-appraisal_cef-t_en.pdf ; https://www.eib.org/attachments/lucalli/20220169_economic_appraisal_of_investment_projects_en.pdf ; https://cedelft.eu/publications/handbook-on-the-external-costs-of-transport-version-2019",
+      "price_year": "2016",
+      "note": "An appraisal (shadow) price, not the EU ETS market price, as the framework asks. The CO2 cost can be negative when a scenario emits less than its reference."
+    },
+    "vot_bus_eur_per_person_h / occupancy_bus": {
+      "values": "bus passengers: same value of time as car occupants; 20 passengers per bus",
+      "source": "Value of time: NTUA 2024 Table 5.4 assumes a car / public transport value-of-time ratio of 1. Occupancy: ASSUMPTION, no Greek source found.",
+      "url": "https://nrso.ntua.gr/wp-content/uploads/NTUA-RidesharingServicesAthens-May24.pdf",
+      "price_year": "2016",
+      "note": "Bus passenger delay is reported as a separate, supplementary line (C_bus_supp) and is NOT in the selected total, because the framework's KPI 4 is defined for passenger cars and the bus occupancy is not sourced. Set include_bus_in_total to true to add it."
+    }
+  }
+}

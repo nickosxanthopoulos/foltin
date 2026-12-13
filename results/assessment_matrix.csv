@@ -1,0 +1,120 @@
+matrix,row,measure,unit,scenario,reference,framework_id,cell,mean,ci95_low,ci95_high,case_low,case_high
+peak,D_total,"Vehicle delay D (total, vs free flow)",veh·h,S0B,S0B,S0,"56.6 [54.6, 58.6]",56.5902,54.5879,58.5926,,
+peak,D_total,"Vehicle delay D (total, vs free flow)",veh·h,S0B_CRASH,S0B,S1,"79.3 [54.8, 103.8]",79.3176,54.7883,103.847,,
+peak,D_total,"Vehicle delay D (total, vs free flow)",veh·h,S0B_WORKS,S0B,S2,"141.3 [129.8, 152.9]",141.3106,129.7581,152.8631,,
+peak,KPI1,KPI 1 · Additional vehicle delay ΔD (all),veh·h,S0B,S0B,S0,reference,,,,,
+peak,KPI1,KPI 1 · Additional vehicle delay ΔD (all),veh·h,S0B_CRASH,S0B,S1,"23.8 [−1.3, 48.8]",23.7573,-1.2817,48.7963,,
+peak,KPI1,KPI 1 · Additional vehicle delay ΔD (all),veh·h,S0B_WORKS,S0B,S2,"84.9 [74.3, 95.6]",84.9324,74.3049,95.5599,,
+peak,KPI1_P,↳ passenger cars ΔD_P,veh·h,S0B,S0B,S0,reference,,,,,
+peak,KPI1_P,↳ passenger cars ΔD_P,veh·h,S0B_CRASH,S0B,S1,"22.6 [−1.3, 46.4]",22.5751,-1.2833,46.4335,,
+peak,KPI1_P,↳ passenger cars ΔD_P,veh·h,S0B_WORKS,S0B,S2,"80.9 [70.5, 91.4]",80.9398,70.4817,91.398,,
+peak,KPI1_F,↳ freight trucks ΔD_F,veh·h,S0B,S0B,S0,reference,,,,,
+peak,KPI1_F,↳ freight trucks ΔD_F,veh·h,S0B_CRASH,S0B,S1,"1.02 [0.05, 1.99]",1.0176,0.0487,1.9864,,
+peak,KPI1_F,↳ freight trucks ΔD_F,veh·h,S0B_WORKS,S0B,S2,"3.09 [2.92, 3.27]",3.0921,2.9182,3.266,,
+peak,T_mean,Mean travel time,min,S0B,S0B,S0,"2.93 [2.87, 2.98]",2.9274,2.8733,2.9816,,
+peak,T_mean,Mean travel time,min,S0B_CRASH,S0B,S1,"3.58 [2.91, 4.24]",3.575,2.9061,4.2439,,
+peak,T_mean,Mean travel time,min,S0B_WORKS,S0B,S2,"5.24 [4.94, 5.54]",5.243,4.9447,5.5413,,
+peak,KPI2,KPI 2 · Relative travel-time increase ΔT,%,S0B,S0B,S0,reference,,,,,
+peak,KPI2,KPI 2 · Relative travel-time increase ΔT,%,S0B_CRASH,S0B,S1,"23.0 [−1.5, 47.4]",22.9572,-1.5048,47.4191,,
+peak,KPI2,KPI 2 · Relative travel-time increase ΔT,%,S0B_WORKS,S0B,S2,"79.0 [69.7, 88.3]",79.0341,69.7279,88.3403,,
+peak,KPI3,KPI 3 · Queue length P95 (main corridor incl. spill-back),m,S0B,S0B,S0,—,,,,,
+peak,KPI3,KPI 3 · Queue length P95 (main corridor incl. spill-back),m,S0B_CRASH,S0B,S1,—,,,,,
+peak,KPI3,KPI 3 · Queue length P95 (main corridor incl. spill-back),m,S0B_WORKS,S0B,S2,—,,,,,
+peak,KPI3_mean,"↳ queue length, mean",m,S0B,S0B,S0,—,,,,,
+peak,KPI3_mean,"↳ queue length, mean",m,S0B_CRASH,S0B,S1,—,,,,,
+peak,KPI3_mean,"↳ queue length, mean",m,S0B_WORKS,S0B,S2,—,,,,,
+peak,KPI4,KPI 4 · Passenger delay cost C_P,EUR,S0B,S0B,S0,reference,,,,,
+peak,KPI4,KPI 4 · Passenger delay cost C_P,EUR,S0B_CRASH,S0B,S1,"183 [−10, 376] *range 111 … 264*",182.5876,-10.3789,375.5541,111.0696,264.1289
+peak,KPI4,KPI 4 · Passenger delay cost C_P,EUR,S0B_WORKS,S0B,S2,"655 [570, 739] *range 398 … 947*",654.6414,570.0558,739.2271,398.224,946.9962
+peak,KPI5,KPI 5 · Freight delay cost C_F,EUR,S0B,S0B,S0,reference,,,,,
+peak,KPI5,KPI 5 · Freight delay cost C_F,EUR,S0B_CRASH,S0B,S1,"12 [1, 23] *range 7 … 24*",11.8039,0.5651,23.0427,6.7465,23.6179
+peak,KPI5,KPI 5 · Freight delay cost C_F,EUR,S0B_WORKS,S0B,S2,"36 [34, 38] *range 21 … 72*",35.8683,33.8509,37.8857,20.5006,71.7675
+peak,KPI6,KPI 6 · Additional CO₂ cost C_CO2,EUR,S0B,S0B,S0,reference,,,,,
+peak,KPI6,KPI 6 · Additional CO₂ cost C_CO2,EUR,S0B_CRASH,S0B,S1,"10 [4, 15] *range 5 … 13*",9.6184,3.8368,15.4001,5.2848,13.2121
+peak,KPI6,KPI 6 · Additional CO₂ cost C_CO2,EUR,S0B_WORKS,S0B,S2,"42 [39, 44] *range 23 … 57*",41.5805,39.2476,43.9135,22.8464,57.1161
+peak,C_total,Selected total cost C_P + C_F + C_CO2,EUR,S0B,S0B,S0,reference,,,,,
+peak,C_total,Selected total cost C_P + C_F + C_CO2,EUR,S0B_CRASH,S0B,S1,"204 [−5, 413] *range 123 … 301*",204.0098,-5.3873,413.407,123.101,300.9589
+peak,C_total,Selected total cost C_P + C_F + C_CO2,EUR,S0B_WORKS,S0B,S2,"732 [646, 818] *range 442 … 1,076*",732.0903,645.765,818.4155,441.571,1075.8797
+peak,KPI7,KPI 7 · Socio-economic impact reduction R,%,S0B,S0B,S0,n/a,,,,,
+peak,KPI7,KPI 7 · Socio-economic impact reduction R,%,S0B_CRASH,S0B,S1,n/a,,,,,
+peak,KPI7,KPI 7 · Socio-economic impact reduction R,%,S0B_WORKS,S0B,S2,n/a,,,,,
+peak,KPI8,KPI 8 · Residual socio-economic impact C_M,EUR,S0B,S0B,S0,n/a,,,,,
+peak,KPI8,KPI 8 · Residual socio-economic impact C_M,EUR,S0B_CRASH,S0B,S1,n/a,,,,,
+peak,KPI8,KPI 8 · Residual socio-economic impact C_M,EUR,S0B_WORKS,S0B,S2,n/a,,,,,
+peak,avoided,↳ avoided cost C_D − C_M,EUR,S0B,S0B,S0,n/a,,,,,
+peak,avoided,↳ avoided cost C_D − C_M,EUR,S0B_CRASH,S0B,S1,n/a,,,,,
+peak,avoided,↳ avoided cost C_D − C_M,EUR,S0B_WORKS,S0B,S2,n/a,,,,,
+peak,bus,"Bus passenger delay cost (supplementary, not in total)",EUR,S0B,S0B,S0,reference,,,,,
+peak,bus,"Bus passenger delay cost (supplementary, not in total)",EUR,S0B_CRASH,S0B,S1,"22 [−8, 53] *range 14 … 30*",22.1946,-8.4941,52.8833,13.5011,29.6367
+peak,bus,"Bus passenger delay cost (supplementary, not in total)",EUR,S0B_WORKS,S0B,S2,"121 [95, 148] *range 74 … 162*",121.3812,95.0412,147.7212,73.8372,162.0817
+peak,amb,Ambulance response time (supplementary),s,S0B,S0B,S0,"121 [110, 131]",120.5333,110.0247,131.042,,
+peak,amb,Ambulance response time (supplementary),s,S0B_CRASH,S0B,S1,"202 [120, 284]",202.1,120.4407,283.7593,,
+peak,amb,Ambulance response time (supplementary),s,S0B_WORKS,S0B,S2,"222 [200, 243]",221.6333,199.951,243.3156,,
+normal,D_total,"Vehicle delay D (total, vs free flow)",veh·h,S0A,S0A,S0,"33.6 [33.0, 34.1]",33.5506,32.9638,34.1373,,
+normal,D_total,"Vehicle delay D (total, vs free flow)",veh·h,S0A_CRASH,S0A,S1,"36.1 [34.1, 38.1]",36.1449,34.1431,38.1466,,
+normal,D_total,"Vehicle delay D (total, vs free flow)",veh·h,S0A_WORKS,S0A,S2,"45.7 [44.1, 47.3]",45.6974,44.0672,47.3275,,
+normal,D_total,"Vehicle delay D (total, vs free flow)",veh·h,S0B,S0A,S3,"56.6 [54.6, 58.6]",56.5902,54.5879,58.5926,,
+normal,KPI1,KPI 1 · Additional vehicle delay ΔD (all),veh·h,S0A,S0A,S0,reference,,,,,
+normal,KPI1,KPI 1 · Additional vehicle delay ΔD (all),veh·h,S0A_CRASH,S0A,S1,"3.3 [1.4, 5.2]",3.2942,1.3728,5.2155,,
+normal,KPI1,KPI 1 · Additional vehicle delay ΔD (all),veh·h,S0A_WORKS,S0A,S2,"12.6 [11.3, 13.9]",12.6138,11.3465,13.881,,
+normal,KPI1,KPI 1 · Additional vehicle delay ΔD (all),veh·h,S0B,S0A,S3,"23.0 [21.4, 24.7]",23.0397,21.3508,24.7285,,
+normal,KPI1_P,↳ passenger cars ΔD_P,veh·h,S0A,S0A,S0,reference,,,,,
+normal,KPI1_P,↳ passenger cars ΔD_P,veh·h,S0A_CRASH,S0A,S1,"3.1 [1.3, 4.9]",3.0974,1.3217,4.8732,,
+normal,KPI1_P,↳ passenger cars ΔD_P,veh·h,S0A_WORKS,S0A,S2,"11.6 [10.4, 12.8]",11.6225,10.4422,12.8028,,
+normal,KPI1_P,↳ passenger cars ΔD_P,veh·h,S0B,S0A,S3,"21.9 [20.3, 23.4]",21.8791,20.3195,23.4387,,
+normal,KPI1_F,↳ freight trucks ΔD_F,veh·h,S0A,S0A,S0,reference,,,,,
+normal,KPI1_F,↳ freight trucks ΔD_F,veh·h,S0A_CRASH,S0A,S1,"0.17 [0.02, 0.31]",0.1655,0.0207,0.3103,,
+normal,KPI1_F,↳ freight trucks ΔD_F,veh·h,S0A_WORKS,S0A,S2,"0.89 [0.79, 0.99]",0.8867,0.7879,0.9856,,
+normal,KPI1_F,↳ freight trucks ΔD_F,veh·h,S0B,S0A,S3,"0.96 [0.77, 1.15]",0.9618,0.7749,1.1486,,
+normal,T_mean,Mean travel time,min,S0A,S0A,S0,"2.54 [2.52, 2.56]",2.5398,2.5224,2.5572,,
+normal,T_mean,Mean travel time,min,S0A_CRASH,S0A,S1,"2.66 [2.58, 2.73]",2.6554,2.5822,2.7286,,
+normal,T_mean,Mean travel time,min,S0A_WORKS,S0A,S2,"2.99 [2.94, 3.04]",2.9863,2.9365,3.036,,
+normal,T_mean,Mean travel time,min,S0B,S0A,S3,"2.93 [2.87, 2.98]",2.9274,2.8733,2.9816,,
+normal,KPI2,KPI 2 · Relative travel-time increase ΔT,%,S0A,S0A,S0,reference,,,,,
+normal,KPI2,KPI 2 · Relative travel-time increase ΔT,%,S0A_CRASH,S0A,S1,"4.5 [2.0, 7.1]",4.5211,1.9664,7.0759,,
+normal,KPI2,KPI 2 · Relative travel-time increase ΔT,%,S0A_WORKS,S0A,S2,"17.6 [15.9, 19.2]",17.566,15.9331,19.199,,
+normal,KPI2,KPI 2 · Relative travel-time increase ΔT,%,S0B,S0A,S3,"15.3 [13.4, 17.1]",15.2539,13.3611,17.1467,,
+normal,KPI3,KPI 3 · Queue length P95 (main corridor incl. spill-back),m,S0A,S0A,S0,—,,,,,
+normal,KPI3,KPI 3 · Queue length P95 (main corridor incl. spill-back),m,S0A_CRASH,S0A,S1,—,,,,,
+normal,KPI3,KPI 3 · Queue length P95 (main corridor incl. spill-back),m,S0A_WORKS,S0A,S2,—,,,,,
+normal,KPI3,KPI 3 · Queue length P95 (main corridor incl. spill-back),m,S0B,S0A,S3,—,,,,,
+normal,KPI3_mean,"↳ queue length, mean",m,S0A,S0A,S0,—,,,,,
+normal,KPI3_mean,"↳ queue length, mean",m,S0A_CRASH,S0A,S1,—,,,,,
+normal,KPI3_mean,"↳ queue length, mean",m,S0A_WORKS,S0A,S2,—,,,,,
+normal,KPI3_mean,"↳ queue length, mean",m,S0B,S0A,S3,—,,,,,
+normal,KPI4,KPI 4 · Passenger delay cost C_P,EUR,S0A,S0A,S0,reference,,,,,
+normal,KPI4,KPI 4 · Passenger delay cost C_P,EUR,S0A_CRASH,S0A,S1,"25 [11, 39] *range 15 … 36*",25.0521,10.6896,39.4146,15.2394,36.2401
+normal,KPI4,KPI 4 · Passenger delay cost C_P,EUR,S0A_WORKS,S0A,S2,"94 [84, 104] *range 57 … 136*",94.0027,84.4566,103.5488,57.1827,135.9831
+normal,KPI4,KPI 4 · Passenger delay cost C_P,EUR,S0B,S0A,S3,"177 [164, 190] *range 108 … 256*",176.9585,164.3445,189.5725,107.6454,255.9859
+normal,KPI5,KPI 5 · Freight delay cost C_F,EUR,S0A,S0A,S0,reference,,,,,
+normal,KPI5,KPI 5 · Freight delay cost C_F,EUR,S0A_CRASH,S0A,S1,"2 [0, 4] *range 1 … 4*",1.9196,0.2396,3.5995,1.0971,3.8408
+normal,KPI5,KPI 5 · Freight delay cost C_F,EUR,S0A_WORKS,S0A,S2,"10 [9, 11] *range 6 … 21*",10.2863,9.1398,11.4328,5.8792,20.5815
+normal,KPI5,KPI 5 · Freight delay cost C_F,EUR,S0B,S0A,S3,"11 [9, 13] *range 6 … 22*",11.1565,8.9893,13.3236,6.3765,22.3225
+normal,KPI6,KPI 6 · Additional CO₂ cost C_CO2,EUR,S0A,S0A,S0,reference,,,,,
+normal,KPI6,KPI 6 · Additional CO₂ cost C_CO2,EUR,S0A_CRASH,S0A,S1,"3 [1, 5] *range 2 … 5*",3.3202,1.4035,5.2369,1.8243,4.5607
+normal,KPI6,KPI 6 · Additional CO₂ cost C_CO2,EUR,S0A_WORKS,S0A,S2,"12 [10, 13] *range 6 … 16*",11.6112,10.3457,12.8767,6.3798,15.9495
+normal,KPI6,KPI 6 · Additional CO₂ cost C_CO2,EUR,S0B,S0A,S3,"13 [11, 15] *range 7 … 17*",12.6996,10.7338,14.6654,6.9778,17.4445
+normal,C_total,Selected total cost C_P + C_F + C_CO2,EUR,S0A,S0A,S0,reference,,,,,
+normal,C_total,Selected total cost C_P + C_F + C_CO2,EUR,S0A_CRASH,S0A,S1,"30 [12, 48] *range 18 … 45*",30.2919,12.4048,48.1791,18.1609,44.6417
+normal,C_total,Selected total cost C_P + C_F + C_CO2,EUR,S0A_WORKS,S0A,S2,"116 [104, 128] *range 69 … 173*",115.9002,104.1315,127.669,69.4416,172.5141
+normal,C_total,Selected total cost C_P + C_F + C_CO2,EUR,S0B,S0A,S3,"201 [185, 217] *range 121 … 296*",200.8145,185.0904,216.5387,120.9997,295.753
+normal,KPI7,KPI 7 · Socio-economic impact reduction R,%,S0A,S0A,S0,n/a,,,,,
+normal,KPI7,KPI 7 · Socio-economic impact reduction R,%,S0A_CRASH,S0A,S1,n/a,,,,,
+normal,KPI7,KPI 7 · Socio-economic impact reduction R,%,S0A_WORKS,S0A,S2,n/a,,,,,
+normal,KPI7,KPI 7 · Socio-economic impact reduction R,%,S0B,S0A,S3,n/a,,,,,
+normal,KPI8,KPI 8 · Residual socio-economic impact C_M,EUR,S0A,S0A,S0,n/a,,,,,
+normal,KPI8,KPI 8 · Residual socio-economic impact C_M,EUR,S0A_CRASH,S0A,S1,n/a,,,,,
+normal,KPI8,KPI 8 · Residual socio-economic impact C_M,EUR,S0A_WORKS,S0A,S2,n/a,,,,,
+normal,KPI8,KPI 8 · Residual socio-economic impact C_M,EUR,S0B,S0A,S3,n/a,,,,,
+normal,avoided,↳ avoided cost C_D − C_M,EUR,S0A,S0A,S0,n/a,,,,,
+normal,avoided,↳ avoided cost C_D − C_M,EUR,S0A_CRASH,S0A,S1,n/a,,,,,
+normal,avoided,↳ avoided cost C_D − C_M,EUR,S0A_WORKS,S0A,S2,n/a,,,,,
+normal,avoided,↳ avoided cost C_D − C_M,EUR,S0B,S0A,S3,n/a,,,,,
+normal,bus,"Bus passenger delay cost (supplementary, not in total)",EUR,S0A,S0A,S0,reference,,,,,
+normal,bus,"Bus passenger delay cost (supplementary, not in total)",EUR,S0A_CRASH,S0A,S1,"4 [2, 7] *range 3 … 6*",4.21,1.7216,6.6984,2.561,5.6217
+normal,bus,"Bus passenger delay cost (supplementary, not in total)",EUR,S0A_WORKS,S0A,S2,"14 [10, 18] *range 9 … 19*",14.0891,10.005,18.1732,8.5705,18.8133
+normal,bus,"Bus passenger delay cost (supplementary, not in total)",EUR,S0B,S0A,S3,"27 [17, 36] *range 16 … 36*",26.7922,17.3635,36.2209,16.2979,35.776
+normal,amb,Ambulance response time (supplementary),s,S0A,S0A,S0,"99 [91, 107]",98.7,90.6873,106.7127,,
+normal,amb,Ambulance response time (supplementary),s,S0A_CRASH,S0A,S1,"130 [89, 172]",130.1,88.5552,171.6448,,
+normal,amb,Ambulance response time (supplementary),s,S0A_WORKS,S0A,S2,"152 [138, 167]",152.4,138.1568,166.6432,,
+normal,amb,Ambulance response time (supplementary),s,S0B,S0A,S3,"121 [110, 131]",120.5333,110.0247,131.042,,

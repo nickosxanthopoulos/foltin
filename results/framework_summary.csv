@@ -1,0 +1,161 @@
+framework_id,comparison,scenario,reference,method,same_settings,metric,runs,mean,std,ci95_low,ci95_high
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,trips_matched,30,1690.3,39.4559,1675.5686,1705.0314
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,trips_only_scenario,30,0.0,0.0,0.0,0.0
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,trips_only_reference,30,0.0,0.0,0.0,0.0
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,unfinished_scenario,30,0.0,0.0,0.0,0.0
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,unfinished_reference,30,0.0,0.0,0.0,0.0
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,dD_P_vh,30,3.0974,4.7562,1.3217,4.8732
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,trips_P,30,1626.6667,40.5244,1611.5363,1641.797
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,dD_F_vh,30,0.1655,0.3879,0.0207,0.3103
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,trips_F,30,56.5333,6.7911,53.9978,59.0689
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,dD_bus_vh,30,0.0312,0.0494,0.0128,0.0497
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,trips_bus,30,7.1,2.9983,5.9806,8.2194
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,dD_all_vh,30,3.2942,5.1461,1.3728,5.2155
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,trips_all,30,1690.3,39.4559,1675.5686,1705.0314
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,dCO2_kg,30,18.2429,28.206,7.7118,28.774
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,T_scenario_min,30,2.6554,0.1961,2.5822,2.7286
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,T_reference_min,30,2.5398,0.0467,2.5224,2.5572
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,dT_pct,30,4.5211,6.8425,1.9664,7.0759
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,C_P_low,30,15.2394,23.4003,6.5026,23.9763
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,C_F_low,30,1.0971,2.5717,0.137,2.0573
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,C_CO2_low,30,1.8243,2.8206,0.7712,2.8774
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,C_bus_supp_low,30,2.561,4.0542,1.0473,4.0747
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,C_total_low,30,18.1609,28.6834,7.4515,28.8702
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,C_P_central,30,25.0521,38.4678,10.6896,39.4146
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,C_F_central,30,1.9196,4.4995,0.2396,3.5995
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,C_CO2_central,30,3.3202,5.1335,1.4035,5.2369
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,C_bus_supp_central,30,4.21,6.6648,1.7216,6.6984
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,C_total_central,30,30.2919,47.908,12.4048,48.1791
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,C_P_high,30,36.2401,55.6471,15.4635,57.0167
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,C_F_high,30,3.8408,9.0029,0.4794,7.2022
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,C_CO2_high,30,4.5607,7.0515,1.928,7.1935
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,C_bus_supp_high,30,5.6217,8.8996,2.2989,8.9444
+S1,S1 crash (normal 70 %),S0A_CRASH,S0A,matched trips,unknown,C_total_high,30,44.6417,71.3573,17.9994,71.2839
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,trips_matched,30,1690.3,39.4559,1675.5686,1705.0314
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,trips_only_scenario,30,0.0,0.0,0.0,0.0
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,trips_only_reference,30,0.0,0.0,0.0,0.0
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,unfinished_scenario,30,0.0,0.0,0.0,0.0
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,unfinished_reference,30,0.0,0.0,0.0,0.0
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,dD_P_vh,30,11.6225,3.1612,10.4422,12.8028
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,trips_P,30,1626.6667,40.5244,1611.5363,1641.797
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,dD_F_vh,30,0.8867,0.2647,0.7879,0.9856
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,trips_F,30,56.5333,6.7911,53.9978,59.0689
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,dD_bus_vh,30,0.1045,0.0811,0.0742,0.1348
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,trips_bus,30,7.1,2.9983,5.9806,8.2194
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,dD_all_vh,30,12.6138,3.3941,11.3465,13.881
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,trips_all,30,1690.3,39.4559,1675.5686,1705.0314
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,dCO2_kg,30,63.7979,18.6234,56.8446,70.7512
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,T_scenario_min,30,2.9863,0.1332,2.9365,3.036
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,T_reference_min,30,2.5398,0.0467,2.5224,2.5572
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,dT_pct,30,17.566,4.3736,15.9331,19.199
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,C_P_low,30,57.1827,15.5531,51.3757,62.9896
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,C_F_low,30,5.8792,1.7552,5.2238,6.5345
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,C_CO2_low,30,6.3798,1.8623,5.6845,7.0751
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,C_bus_supp_low,30,8.5705,6.654,6.0861,11.0549
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,C_total_low,30,69.4416,18.8795,62.3927,76.4905
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,C_P_central,30,94.0027,25.5678,84.4566,103.5488
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,C_F_central,30,10.2863,3.0709,9.1398,11.4328
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,C_CO2_central,30,11.6112,3.3895,10.3457,12.8767
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,C_bus_supp_central,30,14.0891,10.9386,10.005,18.1732
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,C_total_central,30,115.9002,31.5208,104.1315,127.669
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,C_P_high,30,135.9831,36.9861,122.1738,149.7924
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,C_F_high,30,20.5815,6.1444,18.2874,22.8755
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,C_CO2_high,30,15.9495,4.6559,14.2111,17.6878
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,C_bus_supp_high,30,18.8133,14.6064,13.3598,24.2668
+S2,S2 roadworks (normal 70 %),S0A_WORKS,S0A,matched trips,unknown,C_total_high,30,172.5141,46.8174,155.0341,189.994
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,trips_matched,30,0.0,0.0,0.0,0.0
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,trips_only_scenario,30,2194.3333,39.38,2179.6303,2209.0364
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,trips_only_reference,30,1690.3,39.4559,1675.5686,1705.0314
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,unfinished_scenario,30,0.0,0.0,0.0,0.0
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,unfinished_reference,30,0.0,0.0,0.0,0.0
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,dD_P_vh,30,21.8791,4.1771,20.3195,23.4387
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,trips_P,30,2112.8333,40.0199,2097.8913,2127.7753
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,dD_F_vh,30,0.9618,0.5004,0.7749,1.1486
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,trips_F,30,71.8,8.6758,68.5608,75.0392
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,dD_bus_vh,30,0.1988,0.1873,0.1288,0.2687
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,trips_bus,30,9.7,3.515,8.3876,11.0124
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,dD_all_vh,30,23.0397,4.5234,21.3508,24.7285
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,trips_all,30,2194.3333,39.38,2179.6303,2209.0364
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,dCO2_kg,30,69.7781,28.9294,58.9768,80.5793
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,T_scenario_min,30,2.9274,0.1452,2.8733,2.9816
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,T_reference_min,30,2.5398,0.0467,2.5224,2.5572
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,dT_pct,30,15.2539,5.0695,13.3611,17.1467
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,C_P_low,30,107.6454,20.5516,99.9721,115.3186
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,C_F_low,30,6.3765,3.3175,5.1379,7.6151
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,C_CO2_low,30,6.9778,2.8929,5.8977,8.0579
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,C_bus_supp_low,30,16.2979,15.3618,10.5624,22.0335
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,C_total_low,30,120.9997,25.2002,111.5908,130.4085
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,C_P_central,30,176.9585,33.7848,164.3445,189.5725
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,C_F_central,30,11.1565,5.8043,8.9893,13.3236
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,C_CO2_central,30,12.6996,5.2652,10.7338,14.6654
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,C_bus_supp_central,30,26.7922,25.2533,17.3635,36.2209
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,C_total_central,30,200.8145,42.1148,185.0904,216.5387
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,C_P_high,30,255.9859,48.8726,237.7386,274.2332
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,C_F_high,30,22.3225,11.6136,17.9864,26.6586
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,C_CO2_high,30,17.4445,7.2324,14.7442,20.1448
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,C_bus_supp_high,30,35.776,33.7211,23.1857,48.3662
+S3,S3 demand +30 % (70 % -> 91 %),S0B,S0A,unmatched (different demand),unknown,C_total_high,30,295.753,62.7874,272.3104,319.1956
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,trips_matched,30,2194.3333,39.38,2179.6303,2209.0364
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,trips_only_scenario,30,0.0,0.0,0.0,0.0
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,trips_only_reference,30,0.0,0.0,0.0,0.0
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,unfinished_scenario,30,0.0,0.0,0.0,0.0
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,unfinished_reference,30,0.0,0.0,0.0,0.0
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,dD_P_vh,30,22.5751,63.9011,-1.2833,46.4335
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,trips_P,30,2112.8333,40.0199,2097.8913,2127.7753
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,dD_F_vh,30,1.0176,2.595,0.0487,1.9864
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,trips_F,30,71.8,8.6758,68.5608,75.0392
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,dD_bus_vh,30,0.1646,0.6098,-0.063,0.3923
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,trips_bus,30,9.7,3.515,8.3876,11.0124
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,dD_all_vh,30,23.7573,67.0632,-1.2817,48.7963
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,trips_all,30,2194.3333,39.38,2179.6303,2209.0364
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,dCO2_kg,30,52.8484,85.084,21.0811,84.6157
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,T_scenario_min,30,3.575,1.7915,2.9061,4.2439
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,T_reference_min,30,2.9274,0.1452,2.8733,2.9816
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,dT_pct,30,22.9572,65.5177,-1.5048,47.4191
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,C_P_low,30,111.0696,314.3932,-6.3136,228.4528
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,C_F_low,30,6.7465,17.2045,0.323,13.1701
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,C_CO2_low,30,5.2848,8.5084,2.1081,8.4616
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,C_bus_supp_low,30,13.5011,50.0,-5.167,32.1693
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,C_total_low,30,123.101,339.2288,-3.5549,249.7569
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,C_P_central,30,182.5876,516.8318,-10.3789,375.5541
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,C_F_central,30,11.8039,30.1014,0.5651,23.0427
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,C_CO2_central,30,9.6184,15.4853,3.8368,15.4001
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,C_bus_supp_central,30,22.1946,82.1951,-8.4941,52.8833
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,C_total_central,30,204.0098,560.8389,-5.3873,413.407
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,C_P_high,30,264.1289,747.6425,-15.014,543.2718
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,C_F_high,30,23.6179,60.2288,1.1306,46.1052
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,C_CO2_high,30,13.2121,21.271,5.2703,21.1539
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,C_bus_supp_high,30,29.6367,109.756,-11.3423,70.6156
+S1,S1 crash (peak 91 %),S0B_CRASH,S0B,matched trips,unknown,C_total_high,30,300.9589,826.7942,-7.7365,609.6543
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,trips_matched,30,2194.3333,39.38,2179.6303,2209.0364
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,trips_only_scenario,30,0.0,0.0,0.0,0.0
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,trips_only_reference,30,0.0,0.0,0.0,0.0
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,unfinished_scenario,30,0.0,0.0,0.0,0.0
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,unfinished_reference,30,0.0,0.0,0.0,0.0
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,dD_P_vh,30,80.9398,28.0106,70.4817,91.398
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,trips_P,30,2112.8333,40.0199,2097.8913,2127.7753
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,dD_F_vh,30,3.0921,0.4658,2.9182,3.266
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,trips_F,30,71.8,8.6758,68.5608,75.0392
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,dD_bus_vh,30,0.9005,0.5234,0.7051,1.0959
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,trips_bus,30,9.7,3.515,8.3876,11.0124
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,dD_all_vh,30,84.9324,28.4641,74.3049,95.5599
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,trips_all,30,2194.3333,39.38,2179.6303,2209.0364
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,dCO2_kg,30,228.4645,34.3321,215.6461,241.2828
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,T_scenario_min,30,5.243,0.799,4.9447,5.5413
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,T_reference_min,30,2.9274,0.1452,2.8733,2.9816
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,dT_pct,30,79.0341,24.9253,69.7279,88.3403
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,C_P_low,30,398.224,137.8123,346.7698,449.6782
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,C_F_low,30,20.5006,3.0882,19.3475,21.6536
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,C_CO2_low,30,22.8464,3.4332,21.5646,24.1283
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,C_bus_supp_low,30,73.8372,42.9148,57.8144,89.86
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,C_total_low,30,441.571,140.3989,389.1511,493.991
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,C_P_central,30,654.6414,226.5501,570.0558,739.2271
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,C_F_central,30,35.8683,5.4033,33.8509,37.8857
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,C_CO2_central,30,41.5805,6.2484,39.2476,43.9135
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,C_bus_supp_central,30,121.3812,70.5477,95.0412,147.7212
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,C_total_central,30,732.0903,231.2093,645.765,818.4155
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,C_P_high,30,946.9962,327.7245,824.6356,1069.3568
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,C_F_high,30,71.7675,10.8112,67.731,75.804
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,C_CO2_high,30,57.1161,8.583,53.9115,60.3207
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,C_bus_supp_high,30,162.0817,94.2032,126.9096,197.2538
+S2,S2 roadworks (peak 91 %),S0B_WORKS,S0B,matched trips,unknown,C_total_high,30,1075.8797,335.124,950.7564,1201.0031
