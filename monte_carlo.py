@@ -114,6 +114,17 @@ DEMAND_VPH = {
     "city_bus":       10,
 }
 
+# EMISSION CLASSES (HBEFA 4 in SUMO). osm.rou.xml sets none, and freight_truck has vClass="passenger", so until
+# Dec 2026 SUMO computed the trucks' emissions as if they were petrol cars. Travel times are not affected.
+# These are ASSUMPTIONS for an urban Greek fleet - change them if the partners prefer other classes.
+EMISSION_CLASS = {
+    "normal_car": "HBEFA4/PC_petrol_Euro-5",
+    "smart_car": "HBEFA4/PC_petrol_Euro-5",
+    "ambulance_type": "HBEFA4/PC_petrol_Euro-5",
+    "bus_type": "HBEFA4/UBus_Std_gt15-18t_Euro-V_SCR",
+    "freight_truck": "HBEFA4/RT_gt12-14t_Euro-V_SCR",
+}
+
 # flows / trips of osm.rou.xml that are NOT copied (old tests, ambulance is added by TraCI)
 SKIP_IDS = {"trucks_main_TEST", "THE_GHOST_TRUCK", "AMBULANCE_01"}
 
@@ -130,6 +141,8 @@ def write_demand(scenario, path):
     root = ET.parse(BASE_ROUTES).getroot()
     out = ET.Element("routes")
     for vt in root.iter("vType"):
+        if vt.get("id") in EMISSION_CLASS and not vt.get("emissionClass"):
+            vt.set("emissionClass", EMISSION_CLASS[vt.get("id")])
         out.append(vt)
     flows = []
     for fl in root.iter("flow"):

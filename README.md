@@ -317,3 +317,15 @@ waiting to enter (departDelay) + time lost inside the network (timeLoss)** – t
   To publish a new batch: copy `output/mc/mc_results.json`, `mc_summary.csv`, `mc_runs.csv` into `results/` and run
   `python tools/build_results.py` (writes `assets/mc_results.js`).
 - **Code walkthrough** now shows `monte_carlo.py` (`python tools/build_data.py` refreshes it).
+
+## Socio-economic KPIs (`kpis.py`) – Dec 2026
+
+`python kpis.py` reads the existing `output/mc/<SCENARIO>/tripinfo_<run>.xml` files (no new SUMO run) and writes
+`output/mc/kpi_runs.csv` (one row per run) and `output/mc/kpi_summary.csv` (mean, 95 % CI, and the difference from
+the baseline paired run by run). KPIs: delay (vehicle-hours, person-hours, per car / bus / truck), entry wait,
+vehicle-km, vehicle-hours, network speed, stops, main-corridor travel time (mean, p50, p95, buffer and planning time
+index), ambulance response, CO2, NOx, PMx, CO, HC and fuel. `python kpis.py --costs costs.json` adds EUR values once
+the unit costs in `costs_template.json` are filled in. Results of the 29 Nov batch: `results/kpi_summary.csv`.
+
+Emission classes: until Dec 2026 no vType had an `emissionClass` and trucks were `vClass="passenger"`, so trucks
+emitted as petrol cars. `monte_carlo.py` now sets HBEFA 4 classes (`EMISSION_CLASS`); re-run to update emissions.
