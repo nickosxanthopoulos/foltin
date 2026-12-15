@@ -329,6 +329,7 @@ waiting to enter (departDelay) + time lost inside the network (timeLoss)** – t
 | `framework_runs.csv` | **KPI 1–8 of the IFE BUT framework**, one row per pair "scenario run *i* vs reference run *i*", for the low / central / high unit values, with param hashes and the cost file's SHA-1 (traceability) |
 | `framework_summary.csv` | the same, mean and 95 % CI (Student t) per comparison; KPI 7 as ratio of means with a bootstrap CI |
 | `assessment_matrix.md` / `.csv` | the partners' **scenario assessment matrix** (S0 baseline · S1 · S2 · S2 + M1 · S2 + M2 …), ready to paste |
+| `ilioupoli_results.xlsx` | **interactive Excel** (`excel_results.py`, needs `pip install openpyxl`): choose low / central / high / custom unit values on the *Values* sheet and the matrix, the sensitivity table, the charts and every per-run cost recalculate (all costs are Excel formulas) |
 
 Framework mapping (S0 = reference, S1–S3 = disruptions, M1–M2 = mitigations):
 
@@ -388,4 +389,4 @@ python kpis.py                        # KPIs, framework KPI 1-8, assessment matr
 python monte_carlo.py --gui --single S0B_WORKS_M1 1    # watch M1 (or _M2) in sumo-gui
 ```
 To publish: copy `output/mc/mc_results.json`, `mc_summary.csv`, `mc_runs.csv`, `framework_*.csv`,
-`assessment_matrix.*` into `results/` and run `python tools/build_results.py` (the website shows M1/M2 when present).
+`assessment_matrix.*`, `ilioupoli_results.xlsx` into `results/` and run `python tools/build_results.py` (the website shows M1/M2 when present).

@@ -32,6 +32,7 @@ departDelay (it includes the wait to enter the network).
    KPI 8  C_residual = C_M ; avoided cost = C_D - C_M                     [EUR]
    Unit values: costs_greece.json - low / central / high cases, EUR 2016, every value with its source.
    Uncertainty: 95 % confidence interval over the Monte Carlo runs (Student t) AND the low / high unit values.
+   Interactive Excel: ilioupoli_results.xlsx (excel_results.py) - costs are formulas of the unit values.
    Traceability: every row carries scenario, reference, run, seed, the param_hash of both runs, whether both were
    made with the same settings, and the cost file with its SHA-1.
 
@@ -623,6 +624,15 @@ def main():
     _write_csv(os.path.join(MC, "assessment_matrix.csv"), long)
     with open(os.path.join(MC, "assessment_matrix.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(md) + "\n")
+
+    try:                                   # interactive Excel next to the CSV files (needs openpyxl)
+        import excel_results
+        xl = excel_results.build(MC, args.costs, label=args.label)
+        print(f"interactive Excel -> {xl}")
+    except ImportError:
+        print("(pip install openpyxl  to also get the interactive Excel file ilioupoli_results.xlsx)")
+    except Exception as e:                 # noqa: BLE001  the CSV results are already written
+        print("Excel file not written:", e)
 
     bad = sorted({(r["scenario"], r["reference"]) for r in frows if r["same_settings"] == "NO"})
     unk = sorted({(r["scenario"], r["reference"]) for r in frows if r["same_settings"] == "unknown"})
