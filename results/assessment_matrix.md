@@ -1,6 +1,8 @@
 # Scenario assessment matrix (framework KPI 1-8)
 
-Generated 2026-12-14 01:01 by kpis.py from `Monte Carlo batch of 29 Nov 2026 (6 scenarios x 30 runs, made before the Dec changes: no queue data, trucks' CO2 computed as petrol cars; M1/M2 need the new batch)`. Unit values: `costs_greece.json` (SHA-1 de859c118c69), EUR at 2016 prices.
+Generated 2026-12-15 22:36 by kpis.py from `Monte Carlo batch of 29 Nov 2026 (6 scenarios x 30 runs, made before the Dec changes: no queue data, trucks' CO2 computed as petrol cars; M1/M2 need the new batch)`. Unit values: `costs_greece.json` (SHA-1 de859c118c69), EUR at 2016 prices.
+
+**Data source:** SUMO simulation (no field / real-time observations). **Valuation:** EUR, 2016 prices. **Population:** all trips of cars, trucks and buses that wanted to depart in the scenario hour (3600-7200 s, scheduled departure = depart - departDelay); the ambulance is reported separately. **Horizon:** each of these trips from its scheduled departure until it arrives (the simulation runs until the network is empty, at most 10800 s), so delay that spills over after the scenario hour is counted.
 
 Cells: mean over the Monte Carlo runs [95 % confidence interval]. Money: central unit values [95 % CI]; *range* = mean with the low and with the high unit values. Every comparison is run i of the scenario against run i of its reference (same seed, same vehicles).
 

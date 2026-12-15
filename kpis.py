@@ -83,6 +83,11 @@ MATRICES = [
 ]
 CLASSES = {"P": ("car",), "F": ("truck",), "bus": ("bus",), "all": ("car", "truck", "bus")}   # no ambulance
 CASES = ("low", "central", "high")
+DATA_SOURCE = "SUMO simulation (no field / real-time observations)"
+POPULATION = ("all trips of cars, trucks and buses that wanted to depart in the scenario hour (3600-7200 s, scheduled "
+              "departure = depart - departDelay); the ambulance is reported separately")
+HORIZON = ("each of these trips from its scheduled departure until it arrives (the simulation runs until the network "
+           "is empty, at most 10800 s), so delay that spills over after the scenario hour is counted")
 T95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228,
        11: 2.201, 12: 2.179, 13: 2.160, 14: 2.145, 15: 2.131, 16: 2.120, 17: 2.110, 18: 2.101, 19: 2.093,
        20: 2.086, 21: 2.080, 22: 2.074, 23: 2.069, 24: 2.064, 25: 2.060, 26: 2.056, 27: 2.052, 28: 2.048,
@@ -313,7 +318,7 @@ def framework(trips, infos, costs, costs_meta):
                        method="matched trips" if cp.get("matched", True) else "unmatched (different demand)",
                        disruption=cp.get("disruption", ""),
                        param_hash=inf_s.get("param_hash", ""), reference_param_hash=inf_b.get("param_hash", ""),
-                       same_settings=_same(inf_s, inf_b), **costs_meta)
+                       same_settings=_same(inf_s, inf_b), data_source=DATA_SOURCE, **costs_meta)
             cmp = compare(trips[(s, r)], trips[(b, r)], cp.get("matched", True))
             row.update(cmp)
             qs = (inf_s.get("queue") or {}).get("corridor_m") or {}
@@ -356,7 +361,8 @@ def _boot_ratio(num, den, n_boot=2000, seed=12345):
 def summarise_framework(rows):
     out = []
     text = {"framework_id", "comparison", "scenario", "reference", "run", "seed", "method", "disruption",
-            "param_hash", "reference_param_hash", "same_settings", "costs_file", "costs_sha1", "price_year"}
+            "param_hash", "reference_param_hash", "same_settings", "data_source", "costs_file", "costs_sha1",
+            "price_year"}
     for cp in COMPARISONS:
         rs = [r for r in rows if r["scenario"] == cp["scenario"] and r["reference"] == cp["ref"]]
         if not rs:
@@ -404,6 +410,8 @@ def assessment_matrix(rows, fsum, absolute, costs_meta, n_runs, label=None):
     md.append(f"Generated {time.strftime('%Y-%m-%d %H:%M')} by kpis.py from `{where}`. "
               f"Unit values: `{costs_meta['costs_file']}` (SHA-1 {costs_meta['costs_sha1']}), "
               f"EUR at {costs_meta['price_year']} prices.\n")
+    md.append(f"**Data source:** {DATA_SOURCE}. **Valuation:** EUR, {costs_meta['price_year']} prices. "
+              f"**Population:** {POPULATION}. **Horizon:** {HORIZON}.\n")
     md.append("Cells: mean over the Monte Carlo runs [95 % confidence interval]. Money: central unit values "
               "[95 % CI]; *range* = mean with the low and with the high unit values. Every comparison is run i of "
               "the scenario against run i of its reference (same seed, same vehicles).\n")
