@@ -390,3 +390,29 @@ python monte_carlo.py --gui --single S0B_WORKS_M1 1    # watch M1 (or _M2) in su
 ```
 To publish: copy `output/mc/mc_results.json`, `mc_summary.csv`, `mc_runs.csv`, `framework_*.csv`,
 `assessment_matrix.*`, `ilioupoli_results.xlsx` into `results/` and run `python tools/build_results.py` (the website shows M1/M2 when present).
+
+## Vulnerability map – which street closure hurts most (`vulnerability.py`) – Dec 2026
+
+One street segment (an OSM way piece, both directions) is closed for one hour at a time and the cost of the closure
+is mapped. Demand = the normal traffic of `monte_carlo.py` (S0A, 70 %) + `BG_VPH` = 400 veh/h of synthetic
+neighbourhood traffic whose origins / destinations are sampled from `osm.trips.xml` (fixed seed, so every street
+carries some traffic). There are no traffic counts: the map **ranks** streets, it is not a forecast.
+
+1. **Screening** (no SUMO, a few seconds): every trip of one normal hour is routed on free-flow travel times with and
+   without the segment; extra vehicle-hours × `costs_greece.json` (central) = € per hour of closure. A lower bound
+   (no congestion); it picks the `TOP` = 60 segments for step 2 and maps the whole network.
+2. **SUMO scan** (5 baseline + 60 × 5 closure runs, about 30–60 min with `--jobs 4`): the segment's lanes are closed
+   for 3600–7200 s; drivers whose route uses it are rerouted when it closes and when they enter. Cost = framework
+   KPI 1, 4–6 of `kpis.py` against the baseline run with the same seed (matched trips), mean and 95 % CI.
+3. Trips that cannot be made while a street is closed (they start or end on it, or have no other way) are counted,
+   not valued, in both steps. The four pieces at Πλ. 28ης Οκτωβρίου where the corridor flows have **no other way
+   inside the model** are drawn hatched and not valued: a larger network is needed for them. Streets at the border of
+   the model and the entry / exit streets of the flows are not closed.
+
+```
+python vulnerability.py screen        # step 1 -> output/vuln/heatmap_screening.html / .png, screening.csv
+python vulnerability.py run           # step 2 (finished runs are skipped; --top 60 --runs 5 --jobs 4)
+python vulnerability.py map           # maps -> output/vuln/heatmap.html / .png, vulnerability.csv
+python vulnerability.py --gui --one 842961266#1 1     # watch one closure in sumo-gui (closes at 3600 s)
+```
+Map text is in English (street names in Greek and in Latin letters); the PNG is 7.2 in wide (a page width).
